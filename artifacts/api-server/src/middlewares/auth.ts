@@ -64,7 +64,17 @@ export async function resolveUser(req: Request, res: Response, next: NextFunctio
   // Fallback to a unique placeholder if we still don't have email
   const finalEmail = email || `${userId}@noemail.jobquest`;
   const { user, isNew } = await getOrCreateUser(userId, finalEmail, name);
-  (req as any).dbUser = user;
+
+  // Keep DB email/name in sync with Clerk so Main Admin email matching works
+  let dbUser = user;
+  if (!isNew && (user.email !== finalEmail || user.name !== name)) {
+    await db
+      .update(usersTable)
+      .set({ email: finalEmail, name: name ?? null, updatedAt: new Date() })
+      .where(eq(usersTable.id, user.id));
+    dbUser = { ...user, email: finalEmail, name: name ?? null };
+  }
+  (req as any).dbUser = dbUser;
 
   // Send admin notification for new user if not already sent
   if (isNew && !user.adminNotificationSent) {
