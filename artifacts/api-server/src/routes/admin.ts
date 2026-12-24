@@ -221,8 +221,11 @@ router.get("/users", resolveUser, requireAdmin, async (req, res) => {
 // PATCH /admin/users/:id/suspend
 router.patch("/users/:id/suspend", resolveUser, requireAdmin, async (req, res) => {
   try {
-    const clerkId = req.params["id"] as string;
-    await db.update(usersTable).set({ isSuspended: true }).where(eq(usersTable.clerkId, clerkId));
+    const id = parseInt(req.params["id"] as string, 10);
+    if (isNaN(id)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+    await db.update(usersTable).set({ isSuspended: true }).where(eq(usersTable.id, id));
     res.json({ success: true });
   } catch (err) {
     req.log.error(err);

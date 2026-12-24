@@ -6,6 +6,7 @@ import {
   usersTable,
   jobsTable,
   applicationsTable,
+  savedJobsTable,
   resumesTable,
   atsReportsTable,
   importJobsTable,
@@ -13,7 +14,7 @@ import {
   importJobStatsTable,
   schedulerConfigTable,
 } from "@workspace/db";
-import { eq, sql, and, gte, lte } from "drizzle-orm";
+import { eq, sql, and, gte, lte, lt, notInArray, between } from "drizzle-orm";
 import { mailService } from "./lib/mail";
 import { getDailySummaryEmailTemplate } from "./lib/email-templates";
 
@@ -106,7 +107,7 @@ async function updateSchedulerConfig(update: Partial<typeof schedulerConfigTable
   await db
     .update(schedulerConfigTable)
     .set({ ...update, updatedAt: new Date() })
-    .eq(schedulerConfigTable.id, 1);
+    .where(eq(schedulerConfigTable.id, 1));
 }
 
 async function checkInterviewReminders() {
@@ -159,7 +160,7 @@ async function runDailyImportJob() {
 
     // Get current config to check retry count
     const config = await getSchedulerConfig();
-    const retryCount = config?.retry_count ?? 0;
+    const retryCount = config?.retryCount ?? 0;
 
     // If we have retries left, we are in a retry cycle; otherwise, this is a new attempt
     const isRetryAttempt = retryCount > 0;
@@ -183,11 +184,11 @@ async function runDailyImportJob() {
     const nextRun = getNextRunTime(now);
 
     await updateSchedulerConfig({
-      last_run: now,
-      next_run: nextRun,
+      lastRun: now,
+      nextRun: nextRun,
       status: "idle",
-      retry_count: 0,
-      jobs_imported_today: 0, // We'll update this later from import stats? For now, reset.
+      retryCount: 0,
+      jobsImportedToday: 0, // We'll update this later from import stats? For now, reset.
       errors: null,
     });
 
@@ -203,36 +204,36 @@ async function runDailyImportJob() {
 
     // Get current retry count
     const config = await getSchedulerConfig();
-    const currentRetryCount = config?.retry_count ?? 0;
+    const currentRetryCount = config?.retryCount ?? 0;
 
     if (currentRetryCount < MAX_RETRY_ATTEMPTS) {
       // Schedule a retry after RETRY_DELAY_MS
       const nextRetry = new Date(Date.now() + RETRY_DELAY_MS);
       await updateSchedulerConfig({
         status: "retrying",
-        retry_count: currentRetryCount + 1,
-        next_run: nextRetry,
-        error: error instanceof Error ? error.message : String(error),
+        retryCount: currentRetryCount + 1,
+        nextRun: nextRetry,
+        errors: error instanceof Error ? error.message : String(error),
       });
 
       logger.info({
-        retry_count: currentRetryCount + 1,
-        max_retries: MAX_RETRY_ATTEMPTS,
-        next_retry: nextRetry.toISOString(),
+        retryCount: currentRetryCount + 1,
+        maxRetries: MAX_RETRY_ATTEMPTS,
+        nextRetry: nextRetry.toISOString(),
       }, "Will retry import job after delay");
     } else {
       // Max retries reached, reset for tomorrow
       const nextRun = getNextRunTime(new Date());
       await updateSchedulerConfig({
         status: "failed",
-        retry_count: 0, // reset for next day
-        next_run: nextRun,
-        error: error instanceof Error ? error.message : String(error),
+        retryCount: 0, // reset for next day
+        nextRun: nextRun,
+        errors: error instanceof Error ? error.message : String(error),
       });
 
       logger.error({
-        max_retries_reached: true,
-        next_run: nextRun.toISOString(),
+        maxRetriesReached: true,
+        nextRun: nextRun.toISOString(),
       }, "Daily import job failed after max retries, reset for tomorrow");
     }
   }
@@ -296,7 +297,7 @@ async function sendDailySummaryEmail(): Promise<void> {
       // Get per-source statistics for today and overall
       db
         .select({
-          source: importSourceConfigsTable.source,
+          source: importSourceConfigsTable.name,
           isEnabled: importSourceConfigsTable.isEnabled,
             totalJobsEver: sql<number>`coalesce(sum(${importJobsTable.totalJobsFound}), 0)`,
             jobsToday: sql<number>`coalesce(sum(${importJobsTable.newJobsAdded}), 0)`,
@@ -305,11 +306,11 @@ async function sendDailySummaryEmail(): Promise<void> {
         .leftJoin(
           importJobsTable,
           and(
-            eq(importSourceConfigsTable.source, importJobsTable.source),
+            eq(importSourceConfigsTable.name, importJobsTable.source),
             between(importJobsTable.startedAt, startOfTodayUTC, endOfTodayUTC)
           )
         )
-        .groupBy(importSourceConfigsTable.source, importSourceConfigsTable.isEnabled)
+        .groupBy(importSourceConfigsTable.name, importSourceConfigsTable.isEnabled)
     ]);
 
     const successRate = totalApplications > 0 ? Math.round((successfulApplications / totalApplications) * 100) : 0;
@@ -317,12 +318,12 @@ async function sendDailySummaryEmail(): Promise<void> {
     // Prepare stats object for email template
     const stats = {
       newUsers: 0, // We don't have new users today easily; could compute but skip for now
-      activeUsers: Number(activeUsers.activeUsers),
-      jobsImported: Number(jobsImportedToday.jobsImportedToday),
-      applications: Number(totalApplications.totalApplications),
+      activeUsers: Number(activeUsers),
+      jobsImported: Number(jobsImportedToday),
+      applications: Number(totalApplications),
       interviews: 0, // We don't have interview count easily; skip
-      resumeUploads: Number(totalResumes.totalResumes),
-      atsAnalysis: Number(totalAtsReports.totalAtsReports),
+      resumeUploads: Number(totalResumes),
+      atsAnalysis: Number(totalAtsReports),
       successRate: `${successRate}%`,
       // We'll also include source stats as a string; the template expects a simple stats object.
       // Since the template expects numeric fields, we'll keep it simple and not include complex source stats.

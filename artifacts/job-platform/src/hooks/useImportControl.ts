@@ -4,8 +4,8 @@ import { customFetch } from "@workspace/api-client-react";
 // Define types for our API responses
 export interface ImportStatus {
   isRunning: boolean;
-  lastRunAt: string | null;
-  nextRunAt: string | null;
+  lastRun: string | null;
+  nextScheduledRun: string | null;
   intervalMinutes: number;
   totalImportedJobs: number;
   jobsImportedToday: number;

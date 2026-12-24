@@ -65,7 +65,34 @@ export class ImportServiceManager {
       // Schedule each enabled source
       configs.forEach(config => {
         if (config.isEnabled && config.intervalMinutes > 0) {
-          const cronExpression = `*/${config.intervalMinutes} * * * *`;
+          let cronExpression: string;
+
+          // Convert intervalMinutes to proper cron expression
+          if (config.intervalMinutes < 60) {
+            // Less than an hour - express as every N minutes
+            // Only works if 60 is divisible by intervalMinutes
+            if (60 % config.intervalMinutes === 0) {
+              cronExpression = `*/${config.intervalMinutes} * * * *`;
+            } else {
+              // For intervals that don't divide 60 evenly, we'll use a different approach
+              // For simplicity, we'll default to hourly for problematic intervals
+              // In production, you might want to use a more sophisticated scheduling library
+              cronExpression = `0 * * * *`; // Default to hourly
+              logger.warn({ source: config.source, interval: config.intervalMinutes },
+                `Interval ${config.intervalMinutes} minutes doesn't divide evenly into an hour, defaulting to hourly`);
+            }
+          } else {
+            // An hour or more - express as every N hours
+            const intervalHours = config.intervalMinutes / 60;
+            if (Number.isInteger(intervalHours)) {
+              cronExpression = `0 */${intervalHours} * * *`;
+            } else {
+              // For non-integer hours, default to daily
+              cronExpression = `0 0 * * *`; // Default to daily at midnight
+              logger.warn({ source: config.source, interval: config.intervalMinutes },
+                `Interval ${config.intervalMinutes} minutes doesn't divide evenly into hours, defaulting to daily`);
+            }
+          }
 
           const job = cron.schedule(cronExpression, async () => {
             try {
@@ -87,7 +114,7 @@ export class ImportServiceManager {
             }
           });
 
-          logger.info({ source: config.source, interval: config.intervalMinutes }, `Scheduled import job`);
+          logger.info({ source: config.source, interval: config.intervalMinutes, cronExpression }, `Scheduled import job`);
         }
       });
 

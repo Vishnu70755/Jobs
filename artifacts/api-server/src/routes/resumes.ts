@@ -85,7 +85,7 @@ router.get("/:id", resolveUser, async (req, res) => {
   try {
     const user = (req as any).dbUser;
     const id = parseInt(req.params["id"] as string);
-    const [resume] = await db.select().from(resumesTable).where(and(resumesTable.id, id), eq(resumesTable.userId, user.id));
+    const [resume] = await db.select().from(resumesTable).where(and(eq(resumesTable.id, id), eq(resumesTable.userId, user.id)));
     if (!resume) { res.status(404).json({ error: "Not found" }); return; }
     res.json(resume);
   } catch (err) {

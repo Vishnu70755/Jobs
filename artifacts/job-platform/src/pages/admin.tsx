@@ -5,6 +5,7 @@ import {
   useGetAdminStats,
   useListAdminUsers,
   useSuspendUser,
+  useGetMyProfile,
   getListAdminUsersQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -21,7 +22,20 @@ import { useImportStatusQuery, useImportStatsQuery, useStartImportMutation, useS
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-const ADMIN_EMAIL = "vishnu252223@gmail.com";
+// AdminUser from the generated client doesn't include all fields the backend returns.
+interface AdminUserExtended {
+  id: number;
+  clerkId: string;
+  email: string;
+  name: string | null;
+  role: string;
+  applicationCount: number;
+  resumeCount: number;
+  savedJobsCount: number;
+  atsReportCount: number;
+  avatarUrl: string | null;
+  createdAt: string;
+}
 
 function StatCard({ icon: Icon, label, value, sub }: { icon: any; label: string; value: number | string; sub?: string }) {
   return (
@@ -65,7 +79,7 @@ function AccessDenied() {
       <div>
         <h2 className="text-3xl font-bold text-destructive">Admin Access Denied</h2>
         <p className="text-muted-foreground mt-2 max-w-sm">
-          This page is restricted to the platform administrator only. You do not have permission to view this page.
+          You don't have admin access. This page is restricted to administrators only.
         </p>
       </div>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -82,6 +96,7 @@ function AccessDenied() {
 export default function Admin() {
   const { user, isLoaded } = useUser();
   const { data: stats, isLoading: loadingStats } = useGetAdminStats({});
+  const { data: profile } = useGetMyProfile({});
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const { data: usersData, isLoading: loadingUsers } = useListAdminUsers({ search: search || undefined, page }, {});
@@ -95,7 +110,8 @@ export default function Admin() {
   const startImportMutation = useStartImportMutation();
   const stopImportMutation = useStopImportMutation();
 
-  const userEmail = user?.primaryEmailAddress?.emailAddress;
+  const userRole = profile?.role;
+  const isAdmin = userRole === "admin";
 
   // Memoize expensive computations
   const isAnyImportRunning = useMemo(() => {
@@ -269,7 +285,7 @@ export default function Admin() {
     );
   }
 
-  if (!user || userEmail !== ADMIN_EMAIL) {
+  if (!user || !isAdmin) {
     return <AccessDenied />;
   }
 
@@ -533,56 +549,59 @@ export default function Admin() {
                       </tr>
                     ))
                   ) : usersData?.users?.length ? (
-                    usersData.users.map((u) => (
-                      <tr key={u.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-3">
-                            <div className="relative w-8 h-8 flex-shrink-0">
-                              {u.avatarUrl ? (
-                                <img src={u.avatarUrl} alt={u.name || "Avatar"} className="rounded-full w-8 h-8 object-cover" />
-                              ) : (
-                                <div className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-primary">
-                                  {(u.name || u.email || "?")[0].toUpperCase()}
-                                </div>
-                              )}
+                    usersData.users.map((u) => {
+                      const user = u as AdminUserExtended;
+                      return (
+                        <tr key={user.id} className="border-b border-border last:border-0 hover:bg-muted/30 transition-colors">
+                          <td className="py-3 px-4">
+                            <div className="flex items-center gap-3">
+                              <div className="relative w-8 h-8 flex-shrink-0">
+                                {user.avatarUrl ? (
+                                  <img src={user.avatarUrl} alt={user.name || "Avatar"} className="rounded-full w-8 h-8 object-cover" />
+                                ) : (
+                                  <div className="flex h-full w-full items-center justify-center rounded-full bg-primary/10 text-primary">
+                                    {(user.name || user.email || "?")[0].toUpperCase()}
+                                  </div>
+                                )}
+                              </div>
+                              <div>
+                                <p className="font-medium">{user.name || "—"}</p>
+                                <p className="text-muted-foreground text-xs">{user.email}</p>
+                              </div>
                             </div>
-                            <div>
-                              <p className="font-medium">{u.name || "—"}</p>
-                              <p className="text-muted-foreground text-xs">{u.email}</p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="py-3 px-4">
-                          <Badge
-                            variant={u.role === "admin" ? "default" : "secondary"}
-                            className={u.role === "admin" ? "bg-primary/20 text-primary hover:bg-primary/30 border-0" : ""}
-                          >
-                            {u.role ?? "user"}
-                          </Badge>
-                        </td>
-                        <td className="py-3 px-4 font-mono text-center">{u.applicationCount ?? 0}</td>
-                        <td className="py-3 px-4 font-mono text-center">{u.savedJobsCount ?? 0}</td>
-                        <td className="py-3 px-4 font-mono text-center">{u.resumeCount ?? 0}</td>
-                        <td className="py-3 px-4 font-mono text-center">{u.atsReportCount ?? 0}</td>
-                        <td className="py-3 px-4 text-muted-foreground text-xs">
-                          {new Date(u.createdAt ?? Date.now()).toLocaleDateString()}
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          {u.role !== "admin" && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive hover:text-destructive hover:bg-destructive/10 gap-1.5"
-                              onClick={() => handleSuspend(u.clerkId)}
-                              disabled={suspendUser.isPending}
+                          </td>
+                          <td className="py-3 px-4">
+                            <Badge
+                              variant={user.role === "admin" ? "default" : "secondary"}
+                              className={user.role === "admin" ? "bg-primary/20 text-primary hover:bg-primary/30 border-0" : ""}
                             >
-                              <UserX className="w-3.5 h-3.5" />
-                              Suspend
-                            </Button>
-                          )}
-                        </td>
-                      </tr>
-                    ))
+                              {user.role ?? "user"}
+                            </Badge>
+                          </td>
+                          <td className="py-3 px-4 font-mono text-center">{user.applicationCount ?? 0}</td>
+                          <td className="py-3 px-4 font-mono text-center">{user.savedJobsCount ?? 0}</td>
+                          <td className="py-3 px-4 font-mono text-center">{user.resumeCount ?? 0}</td>
+                          <td className="py-3 px-4 font-mono text-center">{user.atsReportCount ?? 0}</td>
+                          <td className="py-3 px-4 text-muted-foreground text-xs">
+                            {new Date(user.createdAt ?? Date.now()).toLocaleDateString()}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            {user.role !== "admin" && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive hover:text-destructive hover:bg-destructive/10 gap-1.5"
+                                onClick={() => handleSuspend(user.clerkId)}
+                                disabled={suspendUser.isPending}
+                              >
+                                <UserX className="w-3.5 h-3.5" />
+                                Suspend
+                              </Button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })
                   ) : (
                     <tr>
                       <td colSpan={8} className="py-12 text-center text-muted-foreground">
