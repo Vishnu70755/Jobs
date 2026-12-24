@@ -221,12 +221,71 @@ router.get("/users", resolveUser, requireAdmin, async (req, res) => {
 // PATCH /admin/users/:id/suspend
 router.patch("/users/:id/suspend", resolveUser, requireAdmin, async (req, res) => {
   try {
+    const currentUser = (req as any).dbUser;
     const id = parseInt(req.params["id"] as string, 10);
     if (isNaN(id)) {
       return res.status(400).json({ error: "Invalid user ID" });
     }
+
+    const targetUser = await db.query.usersTable.findFirst({
+      where: eq(usersTable.id, id),
+    });
+    if (!targetUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Only the main admin (by email) can be protected from suspension by anyone.
+    // No one can suspend the main admin.
+    if (targetUser.email === process.env.MAIN_ADMIN_EMAIL) {
+      return res.status(403).json({ error: "Cannot suspend the main admin" });
+    }
+
     await db.update(usersTable).set({ isSuspended: true }).where(eq(usersTable.id, id));
     res.json({ success: true });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// PATCH /admin/users/:id/role — promote/demote a user to/from temp_admin
+router.patch("/users/:id/role", resolveUser, requireAdmin, async (req, res) => {
+  try {
+    const currentUser = (req as any).dbUser;
+    const id = parseInt(req.params["id"] as string, 10);
+    if (isNaN(id)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    const { role } = req.body as { role?: string };
+    if (!role || !["user", "temp_admin"].includes(role)) {
+      return res.status(400).json({ error: "Invalid role. Must be 'user' or 'temp_admin'" });
+    }
+
+    const targetUser = await db.query.usersTable.findFirst({
+      where: eq(usersTable.id, id),
+    });
+    if (!targetUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // The main admin (by email) can never be demoted.
+    if (targetUser.email === process.env.MAIN_ADMIN_EMAIL) {
+      return res.status(403).json({ error: "Cannot change the main admin's role" });
+    }
+
+    // A temp_admin cannot modify the main admin.
+    if (currentUser.role === "temp_admin" && targetUser.email === process.env.MAIN_ADMIN_EMAIL) {
+      return res.status(403).json({ error: "Temp admin cannot modify the main admin" });
+    }
+
+    // A temp_admin cannot assign the "admin" role (only temp_admin is allowed).
+    if (currentUser.role === "temp_admin" && role === "admin") {
+      return res.status(403).json({ error: "Temp admin cannot assign admin role" });
+    }
+
+    await db.update(usersTable).set({ role, updatedAt: new Date() }).where(eq(usersTable.id, id));
+    res.json({ success: true, message: `User role updated to ${role}` });
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Internal server error" });

@@ -153,7 +153,7 @@ export async function resolveUser(req: Request, res: Response, next: NextFunctio
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   const user = (req as any).dbUser;
   const adminRole = process.env.ADMIN_ROLE ?? "admin";
-  if (!user || user.role !== adminRole) {
+  if (!user || (user.role !== adminRole && user.role !== "temp_admin")) {
     res.status(403).json({ error: "Forbidden" });
     return;
   }

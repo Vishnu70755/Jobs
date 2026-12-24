@@ -7,8 +7,9 @@ import {
   useSuspendUser,
   useGetMyProfile,
   getListAdminUsersQueryKey,
+  customFetch,
 } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,8 @@ interface AdminUserExtended {
   avatarUrl: string | null;
   createdAt: string;
 }
+
+const MAIN_ADMIN_EMAIL = import.meta.env.VITE_MAIN_ADMIN_EMAIL;
 
 function StatCard({ icon: Icon, label, value, sub }: { icon: any; label: string; value: number | string; sub?: string }) {
   return (
@@ -101,6 +104,17 @@ export default function Admin() {
   const [page, setPage] = useState(1);
   const { data: usersData, isLoading: loadingUsers } = useListAdminUsers({ search: search || undefined, page }, {});
   const suspendUser = useSuspendUser();
+
+  // Mutation to promote/demote a user to/from temp_admin
+  const updateUserRole = useMutation({
+    mutationFn: async ({ id, role }: { id: number; role: string }) => {
+      await customFetch(`/api/admin/users/${id}/role`, {
+        method: "PATCH",
+        body: JSON.stringify({ role }),
+      });
+    },
+  });
+
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -110,8 +124,10 @@ export default function Admin() {
   const startImportMutation = useStartImportMutation();
   const stopImportMutation = useStopImportMutation();
 
-  const userRole = profile?.role;
-  const isAdmin = userRole === "admin";
+  const userRole = (profile?.role as string) ?? "";
+  const isAdmin = userRole === "admin" || userRole === "temp_admin";
+  const isMainAdmin = user?.emailAddresses?.[0]?.emailAddress === MAIN_ADMIN_EMAIL;
+  const isTempAdmin = userRole === "temp_admin";
 
   // Memoize expensive computations
   const isAnyImportRunning = useMemo(() => {
@@ -289,15 +305,28 @@ export default function Admin() {
     return <AccessDenied />;
   }
 
-  function handleSuspend(id: string) {
+  function handleSuspend(id: number) {
     suspendUser.mutate(
-      { id },
+      { id: String(id) },
       {
         onSuccess: () => {
           toast({ title: "User suspended" });
           queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey({}) });
         },
         onError: () => toast({ title: "Failed to suspend user", variant: "destructive" }),
+      }
+    );
+  }
+
+  function handleUpdateRole(id: number, role: string) {
+    updateUserRole.mutate(
+      { id, role },
+      {
+        onSuccess: () => {
+          toast({ title: `User role updated to ${role}` });
+          queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey({}) });
+        },
+        onError: () => toast({ title: "Failed to update user role", variant: "destructive" }),
       }
     );
   }
@@ -537,13 +566,14 @@ export default function Admin() {
                     <th className="text-left py-3 px-4 text-muted-foreground font-medium">ATS</th>
                     <th className="text-left py-3 px-4 text-muted-foreground font-medium">Joined</th>
                     <th className="text-right py-3 px-4 text-muted-foreground font-medium">Actions</th>
+                    <th className="text-right py-3 px-4 text-muted-foreground font-medium">Role Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {loadingUsers ? (
                     Array.from({ length: 5 }).map((_, i) => (
                       <tr key={i}>
-                        <td colSpan={8} className="py-3 px-4">
+                        <td colSpan={9} className="py-3 px-4">
                           <Skeleton className="h-8 w-full" />
                         </td>
                       </tr>
@@ -571,12 +601,17 @@ export default function Admin() {
                             </div>
                           </td>
                           <td className="py-3 px-4">
-                            <Badge
-                              variant={user.role === "admin" ? "default" : "secondary"}
-                              className={user.role === "admin" ? "bg-primary/20 text-primary hover:bg-primary/30 border-0" : ""}
-                            >
-                              {user.role ?? "user"}
-                            </Badge>
+                            {user.role === "admin" ? (
+                              <Badge variant="destructive" className="bg-destructive/10 text-destructive border-0">
+                                Main Admin
+                              </Badge>
+                            ) : user.role === "temp_admin" ? (
+                              <Badge variant="secondary" className="bg-amber-100 text-amber-800 border-0">
+                                Temp Admin
+                              </Badge>
+                            ) : (
+                              <Badge variant="secondary">{user.role ?? "user"}</Badge>
+                            )}
                           </td>
                           <td className="py-3 px-4 font-mono text-center">{user.applicationCount ?? 0}</td>
                           <td className="py-3 px-4 font-mono text-center">{user.savedJobsCount ?? 0}</td>
@@ -586,17 +621,47 @@ export default function Admin() {
                             {new Date(user.createdAt ?? Date.now()).toLocaleDateString()}
                           </td>
                           <td className="py-3 px-4 text-right">
-                            {user.role !== "admin" && (
+                            {/* Suspend — never for the main admin */}
+                            {user.email !== MAIN_ADMIN_EMAIL && (
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 className="text-destructive hover:text-destructive hover:bg-destructive/10 gap-1.5"
-                                onClick={() => handleSuspend(user.clerkId)}
-                                disabled={suspendUser.isPending}
+                                onClick={() => handleSuspend(user.id)}
+                                disabled={suspendUser.isPending || updateUserRole.isPending}
                               >
                                 <UserX className="w-3.5 h-3.5" />
                                 Suspend
                               </Button>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            {/* Role actions — only for non-main-admin users */}
+                            {user.email !== MAIN_ADMIN_EMAIL && (
+                              <div className="flex gap-1">
+                                {user.role === "temp_admin" && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={updateUserRole.isPending || !isMainAdmin}
+                                    onClick={() => handleUpdateRole(user.id, "user")}
+                                    title="Demote to regular user"
+                                  >
+                                    Demote
+                                  </Button>
+                                )}
+                                {user.role !== "admin" && user.role !== "temp_admin" && (
+                                  <Button
+                                    variant={isTempAdmin ? "outline" : "default"}
+                                    size="sm"
+                                    disabled={updateUserRole.isPending || !isMainAdmin}
+                                    onClick={() => handleUpdateRole(user.id, "temp_admin")}
+                                    title="Promote to temp admin"
+                                  >
+                                    Make Temp Admin
+                                  </Button>
+                                )}
+                              </div>
                             )}
                           </td>
                         </tr>
@@ -604,7 +669,7 @@ export default function Admin() {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={8} className="py-12 text-center text-muted-foreground">
+                      <td colSpan={9} className="py-12 text-center text-muted-foreground">
                         No users found.
                       </td>
                     </tr>
