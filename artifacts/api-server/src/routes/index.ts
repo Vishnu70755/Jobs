@@ -9,6 +9,13 @@ import analyticsRouter from "./analytics";
 import notificationsRouter from "./notifications";
 import usersRouter from "./users";
 import adminRouter from "./admin";
+import userEducationRouter from "./userEducation";
+import userExperienceRouter from "./userExperience";
+import userProjectsRouter from "./userProjects";
+import userCertificationsRouter from "./userCertifications";
+import userSkillsRouter from "./userSkills";
+import userJobPreferencesRouter from "./userJobPreferences";
+import userSocialLinksRouter from "./userSocialLinks";
 import webhookRouter from "./webhooks";
 
 const router: IRouter = Router();
@@ -23,6 +30,13 @@ router.use("/analytics", analyticsRouter);
 router.use("/notifications", notificationsRouter);
 router.use("/users", usersRouter);
 router.use("/admin", adminRouter);
+router.use("/user-education", userEducationRouter);
+router.use("/user-experience", userExperienceRouter);
+router.use("/user-projects", userProjectsRouter);
+router.use("/user-certifications", userCertificationsRouter);
+router.use("/user-skills", userSkillsRouter);
+router.use("/user-job-preferences", userJobPreferencesRouter);
+router.use("/user-social-links", userSocialLinksRouter);
 router.use("/webhooks", webhookRouter);
 
 export default router;

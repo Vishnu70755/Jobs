@@ -911,6 +911,767 @@ export const UpdateMyProfileResponse = zod.object({
 
 
 /**
+ * @summary List user education records
+ */
+export const ListUserEducationResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "qualification": zod.string(),
+  "degree": zod.string().nullable(),
+  "specialization": zod.string().nullish(),
+  "collegeUniversity": zod.string(),
+  "universityLocation": zod.string().nullish(),
+  "startYear": zod.number().nullish(),
+  "graduationYear": zod.number().nullish(),
+  "cgpaPercentage": zod.string().nullish(),
+  "educationStatus": zod.string(),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListUserEducationResponse = zod.array(ListUserEducationResponseItem)
+
+
+/**
+ * @summary Create a user education record
+ */
+export const CreateUserEducationBody = zod.object({
+  "qualification": zod.string(),
+  "degree": zod.string().nullable(),
+  "specialization": zod.string().nullish(),
+  "collegeUniversity": zod.string(),
+  "universityLocation": zod.string().nullish(),
+  "startYear": zod.number().nullish(),
+  "graduationYear": zod.number().nullish(),
+  "cgpaPercentage": zod.string().nullish(),
+  "educationStatus": zod.string().optional(),
+  "description": zod.string().nullish()
+})
+
+export const CreateUserEducationResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "qualification": zod.string(),
+  "degree": zod.string().nullable(),
+  "specialization": zod.string().nullish(),
+  "collegeUniversity": zod.string(),
+  "universityLocation": zod.string().nullish(),
+  "startYear": zod.number().nullish(),
+  "graduationYear": zod.number().nullish(),
+  "cgpaPercentage": zod.string().nullish(),
+  "educationStatus": zod.string(),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Get a user education record
+ */
+export const GetUserEducationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetUserEducationResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "qualification": zod.string(),
+  "degree": zod.string().nullable(),
+  "specialization": zod.string().nullish(),
+  "collegeUniversity": zod.string(),
+  "universityLocation": zod.string().nullish(),
+  "startYear": zod.number().nullish(),
+  "graduationYear": zod.number().nullish(),
+  "cgpaPercentage": zod.string().nullish(),
+  "educationStatus": zod.string(),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update a user education record
+ */
+export const UpdateUserEducationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateUserEducationBody = zod.object({
+  "qualification": zod.string(),
+  "degree": zod.string().nullable(),
+  "specialization": zod.string().nullish(),
+  "collegeUniversity": zod.string(),
+  "universityLocation": zod.string().nullish(),
+  "startYear": zod.number().nullish(),
+  "graduationYear": zod.number().nullish(),
+  "cgpaPercentage": zod.string().nullish(),
+  "educationStatus": zod.string().optional(),
+  "description": zod.string().nullish()
+})
+
+export const UpdateUserEducationResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "qualification": zod.string(),
+  "degree": zod.string().nullable(),
+  "specialization": zod.string().nullish(),
+  "collegeUniversity": zod.string(),
+  "universityLocation": zod.string().nullish(),
+  "startYear": zod.number().nullish(),
+  "graduationYear": zod.number().nullish(),
+  "cgpaPercentage": zod.string().nullish(),
+  "educationStatus": zod.string(),
+  "description": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a user education record
+ */
+export const DeleteUserEducationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteUserEducationResponse = zod.void()
+
+
+/**
+ * @summary List user work experience records
+ */
+export const ListUserExperienceResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "jobTitle": zod.string(),
+  "companyName": zod.string(),
+  "employmentType": zod.string().optional(),
+  "location": zod.string().nullish(),
+  "startDate": zod.string(),
+  "endDate": zod.string().nullish(),
+  "currentlyWorking": zod.boolean().optional(),
+  "responsibilities": zod.string().nullish(),
+  "achievements": zod.string().nullish(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListUserExperienceResponse = zod.array(ListUserExperienceResponseItem)
+
+
+/**
+ * @summary Create a user work experience record
+ */
+export const CreateUserExperienceBody = zod.object({
+  "jobTitle": zod.string(),
+  "companyName": zod.string(),
+  "employmentType": zod.string().optional(),
+  "location": zod.string().nullish(),
+  "startDate": zod.string(),
+  "endDate": zod.string().nullish(),
+  "currentlyWorking": zod.boolean().optional(),
+  "responsibilities": zod.string().nullish(),
+  "achievements": zod.string().nullish(),
+  "technologiesUsed": zod.array(zod.string()).optional()
+})
+
+export const CreateUserExperienceResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "jobTitle": zod.string(),
+  "companyName": zod.string(),
+  "employmentType": zod.string().optional(),
+  "location": zod.string().nullish(),
+  "startDate": zod.string(),
+  "endDate": zod.string().nullish(),
+  "currentlyWorking": zod.boolean().optional(),
+  "responsibilities": zod.string().nullish(),
+  "achievements": zod.string().nullish(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Get a user work experience record
+ */
+export const GetUserExperienceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetUserExperienceResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "jobTitle": zod.string(),
+  "companyName": zod.string(),
+  "employmentType": zod.string().optional(),
+  "location": zod.string().nullish(),
+  "startDate": zod.string(),
+  "endDate": zod.string().nullish(),
+  "currentlyWorking": zod.boolean().optional(),
+  "responsibilities": zod.string().nullish(),
+  "achievements": zod.string().nullish(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update a user work experience record
+ */
+export const UpdateUserExperienceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateUserExperienceBody = zod.object({
+  "jobTitle": zod.string(),
+  "companyName": zod.string(),
+  "employmentType": zod.string().optional(),
+  "location": zod.string().nullish(),
+  "startDate": zod.string(),
+  "endDate": zod.string().nullish(),
+  "currentlyWorking": zod.boolean().optional(),
+  "responsibilities": zod.string().nullish(),
+  "achievements": zod.string().nullish(),
+  "technologiesUsed": zod.array(zod.string()).optional()
+})
+
+export const UpdateUserExperienceResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "jobTitle": zod.string(),
+  "companyName": zod.string(),
+  "employmentType": zod.string().optional(),
+  "location": zod.string().nullish(),
+  "startDate": zod.string(),
+  "endDate": zod.string().nullish(),
+  "currentlyWorking": zod.boolean().optional(),
+  "responsibilities": zod.string().nullish(),
+  "achievements": zod.string().nullish(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a user work experience record
+ */
+export const DeleteUserExperienceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteUserExperienceResponse = zod.void()
+
+
+/**
+ * @summary List user project records
+ */
+export const ListUserProjectsResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "projectName": zod.string(),
+  "projectDescription": zod.string(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "projectStartDate": zod.string().nullish(),
+  "projectEndDate": zod.string().nullish(),
+  "githubUrl": zod.string().nullish(),
+  "liveUrl": zod.string().nullish(),
+  "projectImage": zod.string().nullish(),
+  "keyContributions": zod.string().nullish(),
+  "projectStatus": zod.string().optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListUserProjectsResponse = zod.array(ListUserProjectsResponseItem)
+
+
+/**
+ * @summary Create a user project record
+ */
+export const CreateUserProjectBody = zod.object({
+  "projectName": zod.string(),
+  "projectDescription": zod.string(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "projectStartDate": zod.string().nullish(),
+  "projectEndDate": zod.string().nullish(),
+  "githubUrl": zod.string().nullish(),
+  "liveUrl": zod.string().nullish(),
+  "projectImage": zod.string().nullish(),
+  "keyContributions": zod.string().nullish(),
+  "projectStatus": zod.string().optional()
+})
+
+export const CreateUserProjectResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "projectName": zod.string(),
+  "projectDescription": zod.string(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "projectStartDate": zod.string().nullish(),
+  "projectEndDate": zod.string().nullish(),
+  "githubUrl": zod.string().nullish(),
+  "liveUrl": zod.string().nullish(),
+  "projectImage": zod.string().nullish(),
+  "keyContributions": zod.string().nullish(),
+  "projectStatus": zod.string().optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Get a user project record
+ */
+export const GetUserProjectParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetUserProjectResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "projectName": zod.string(),
+  "projectDescription": zod.string(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "projectStartDate": zod.string().nullish(),
+  "projectEndDate": zod.string().nullish(),
+  "githubUrl": zod.string().nullish(),
+  "liveUrl": zod.string().nullish(),
+  "projectImage": zod.string().nullish(),
+  "keyContributions": zod.string().nullish(),
+  "projectStatus": zod.string().optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update a user project record
+ */
+export const UpdateUserProjectParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateUserProjectBody = zod.object({
+  "projectName": zod.string(),
+  "projectDescription": zod.string(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "projectStartDate": zod.string().nullish(),
+  "projectEndDate": zod.string().nullish(),
+  "githubUrl": zod.string().nullish(),
+  "liveUrl": zod.string().nullish(),
+  "projectImage": zod.string().nullish(),
+  "keyContributions": zod.string().nullish(),
+  "projectStatus": zod.string().optional()
+})
+
+export const UpdateUserProjectResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "projectName": zod.string(),
+  "projectDescription": zod.string(),
+  "technologiesUsed": zod.array(zod.string()).optional(),
+  "projectStartDate": zod.string().nullish(),
+  "projectEndDate": zod.string().nullish(),
+  "githubUrl": zod.string().nullish(),
+  "liveUrl": zod.string().nullish(),
+  "projectImage": zod.string().nullish(),
+  "keyContributions": zod.string().nullish(),
+  "projectStatus": zod.string().optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a user project record
+ */
+export const DeleteUserProjectParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteUserProjectResponse = zod.void()
+
+
+/**
+ * @summary List user certification records
+ */
+export const ListUserCertificationsResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "certificationName": zod.string(),
+  "issuingOrganization": zod.string(),
+  "issueDate": zod.string(),
+  "expirationDate": zod.string().nullish(),
+  "credentialId": zod.string().nullish(),
+  "credentialUrl": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListUserCertificationsResponse = zod.array(ListUserCertificationsResponseItem)
+
+
+/**
+ * @summary Create a user certification record
+ */
+export const CreateUserCertificationBody = zod.object({
+  "certificationName": zod.string(),
+  "issuingOrganization": zod.string(),
+  "issueDate": zod.string(),
+  "expirationDate": zod.string().nullish(),
+  "credentialId": zod.string().nullish(),
+  "credentialUrl": zod.string().nullish()
+})
+
+export const CreateUserCertificationResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "certificationName": zod.string(),
+  "issuingOrganization": zod.string(),
+  "issueDate": zod.string(),
+  "expirationDate": zod.string().nullish(),
+  "credentialId": zod.string().nullish(),
+  "credentialUrl": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Get a user certification record
+ */
+export const GetUserCertificationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetUserCertificationResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "certificationName": zod.string(),
+  "issuingOrganization": zod.string(),
+  "issueDate": zod.string(),
+  "expirationDate": zod.string().nullish(),
+  "credentialId": zod.string().nullish(),
+  "credentialUrl": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update a user certification record
+ */
+export const UpdateUserCertificationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateUserCertificationBody = zod.object({
+  "certificationName": zod.string(),
+  "issuingOrganization": zod.string(),
+  "issueDate": zod.string(),
+  "expirationDate": zod.string().nullish(),
+  "credentialId": zod.string().nullish(),
+  "credentialUrl": zod.string().nullish()
+})
+
+export const UpdateUserCertificationResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "certificationName": zod.string(),
+  "issuingOrganization": zod.string(),
+  "issueDate": zod.string(),
+  "expirationDate": zod.string().nullish(),
+  "credentialId": zod.string().nullish(),
+  "credentialUrl": zod.string().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a user certification record
+ */
+export const DeleteUserCertificationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteUserCertificationResponse = zod.void()
+
+
+/**
+ * @summary List user skill records
+ */
+export const ListUserSkillsResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "skillName": zod.string(),
+  "category": zod.string(),
+  "proficiencyLevel": zod.string(),
+  "yearsOfExperience": zod.number().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListUserSkillsResponse = zod.array(ListUserSkillsResponseItem)
+
+
+/**
+ * @summary Create a user skill record
+ */
+export const CreateUserSkillBody = zod.object({
+  "skillName": zod.string(),
+  "category": zod.string().optional(),
+  "proficiencyLevel": zod.string().optional(),
+  "yearsOfExperience": zod.number().nullish()
+})
+
+export const CreateUserSkillResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "skillName": zod.string(),
+  "category": zod.string(),
+  "proficiencyLevel": zod.string(),
+  "yearsOfExperience": zod.number().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Get a user skill record
+ */
+export const GetUserSkillParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetUserSkillResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "skillName": zod.string(),
+  "category": zod.string(),
+  "proficiencyLevel": zod.string(),
+  "yearsOfExperience": zod.number().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update a user skill record
+ */
+export const UpdateUserSkillParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateUserSkillBody = zod.object({
+  "skillName": zod.string(),
+  "category": zod.string().optional(),
+  "proficiencyLevel": zod.string().optional(),
+  "yearsOfExperience": zod.number().nullish()
+})
+
+export const UpdateUserSkillResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "skillName": zod.string(),
+  "category": zod.string(),
+  "proficiencyLevel": zod.string(),
+  "yearsOfExperience": zod.number().nullish(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a user skill record
+ */
+export const DeleteUserSkillParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteUserSkillResponse = zod.void()
+
+
+/**
+ * @summary Get user job preferences
+ */
+export const GetUserJobPreferencesResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "preferredRoles": zod.array(zod.string()).optional(),
+  "preferredLocations": zod.array(zod.string()).optional(),
+  "workModePreference": zod.string().nullish(),
+  "employmentTypePreference": zod.string().nullish(),
+  "expectedSalaryMin": zod.number().nullish(),
+  "expectedSalaryMax": zod.number().nullish(),
+  "expectedSalaryCurrency": zod.string().optional(),
+  "experienceLevel": zod.string().nullish(),
+  "preferredIndustries": zod.array(zod.string()).optional(),
+  "preferredTechnologies": zod.array(zod.string()).optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Create user job preferences
+ */
+export const CreateUserJobPreferencesBody = zod.object({
+  "preferredRoles": zod.array(zod.string()).optional(),
+  "preferredLocations": zod.array(zod.string()).optional(),
+  "workModePreference": zod.string().nullish(),
+  "employmentTypePreference": zod.string().nullish(),
+  "expectedSalaryMin": zod.number().nullish(),
+  "expectedSalaryMax": zod.number().nullish(),
+  "expectedSalaryCurrency": zod.string().optional(),
+  "experienceLevel": zod.string().nullish(),
+  "preferredIndustries": zod.array(zod.string()).optional(),
+  "preferredTechnologies": zod.array(zod.string()).optional()
+})
+
+export const CreateUserJobPreferencesResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "preferredRoles": zod.array(zod.string()).optional(),
+  "preferredLocations": zod.array(zod.string()).optional(),
+  "workModePreference": zod.string().nullish(),
+  "employmentTypePreference": zod.string().nullish(),
+  "expectedSalaryMin": zod.number().nullish(),
+  "expectedSalaryMax": zod.number().nullish(),
+  "expectedSalaryCurrency": zod.string().optional(),
+  "experienceLevel": zod.string().nullish(),
+  "preferredIndustries": zod.array(zod.string()).optional(),
+  "preferredTechnologies": zod.array(zod.string()).optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update user job preferences
+ */
+export const UpdateUserJobPreferencesBody = zod.object({
+  "preferredRoles": zod.array(zod.string()).optional(),
+  "preferredLocations": zod.array(zod.string()).optional(),
+  "workModePreference": zod.string().nullish(),
+  "employmentTypePreference": zod.string().nullish(),
+  "expectedSalaryMin": zod.number().nullish(),
+  "expectedSalaryMax": zod.number().nullish(),
+  "expectedSalaryCurrency": zod.string().optional(),
+  "experienceLevel": zod.string().nullish(),
+  "preferredIndustries": zod.array(zod.string()).optional(),
+  "preferredTechnologies": zod.array(zod.string()).optional()
+})
+
+export const UpdateUserJobPreferencesResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "preferredRoles": zod.array(zod.string()).optional(),
+  "preferredLocations": zod.array(zod.string()).optional(),
+  "workModePreference": zod.string().nullish(),
+  "employmentTypePreference": zod.string().nullish(),
+  "expectedSalaryMin": zod.number().nullish(),
+  "expectedSalaryMax": zod.number().nullish(),
+  "expectedSalaryCurrency": zod.string().optional(),
+  "experienceLevel": zod.string().nullish(),
+  "preferredIndustries": zod.array(zod.string()).optional(),
+  "preferredTechnologies": zod.array(zod.string()).optional(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete user job preferences
+ */
+export const DeleteUserJobPreferencesResponse = zod.void()
+
+
+/**
+ * @summary List user social links
+ */
+export const ListUserSocialLinksResponseItem = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "platform": zod.string(),
+  "url": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListUserSocialLinksResponse = zod.array(ListUserSocialLinksResponseItem)
+
+
+/**
+ * @summary Create a user social link
+ */
+export const CreateUserSocialLinkBody = zod.object({
+  "platform": zod.string(),
+  "url": zod.string()
+})
+
+export const CreateUserSocialLinkResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "platform": zod.string(),
+  "url": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Get a user social link
+ */
+export const GetUserSocialLinkParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetUserSocialLinkResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "platform": zod.string(),
+  "url": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update a user social link
+ */
+export const UpdateUserSocialLinkParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateUserSocialLinkBody = zod.object({
+  "platform": zod.string(),
+  "url": zod.string()
+})
+
+export const UpdateUserSocialLinkResponse = zod.object({
+  "id": zod.number(),
+  "userId": zod.number(),
+  "platform": zod.string(),
+  "url": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Delete a user social link
+ */
+export const DeleteUserSocialLinkParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteUserSocialLinkResponse = zod.void()
+
+
+/**
  * @summary Get platform-wide admin statistics
  */
 export const GetAdminStatsResponse = zod.object({

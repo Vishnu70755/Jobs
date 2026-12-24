@@ -478,6 +478,232 @@ export interface UserProfileUpdate {
   githubUrl?: string | null;
 }
 
+export interface UserEducation {
+  id: number;
+  userId: number;
+  qualification: string;
+  /** @nullable */
+  degree: string | null;
+  /** @nullable */
+  specialization?: string | null;
+  collegeUniversity: string;
+  /** @nullable */
+  universityLocation?: string | null;
+  /** @nullable */
+  startYear?: number | null;
+  /** @nullable */
+  graduationYear?: number | null;
+  /** @nullable */
+  cgpaPercentage?: string | null;
+  educationStatus: string;
+  /** @nullable */
+  description?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserEducationInput {
+  qualification: string;
+  /** @nullable */
+  degree: string | null;
+  /** @nullable */
+  specialization?: string | null;
+  collegeUniversity: string;
+  /** @nullable */
+  universityLocation?: string | null;
+  /** @nullable */
+  startYear?: number | null;
+  /** @nullable */
+  graduationYear?: number | null;
+  /** @nullable */
+  cgpaPercentage?: string | null;
+  educationStatus?: string;
+  /** @nullable */
+  description?: string | null;
+}
+
+export interface UserExperience {
+  id: number;
+  userId: number;
+  jobTitle: string;
+  companyName: string;
+  employmentType?: string;
+  /** @nullable */
+  location?: string | null;
+  startDate: string;
+  /** @nullable */
+  endDate?: string | null;
+  currentlyWorking?: boolean;
+  /** @nullable */
+  responsibilities?: string | null;
+  /** @nullable */
+  achievements?: string | null;
+  technologiesUsed?: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserExperienceInput {
+  jobTitle: string;
+  companyName: string;
+  employmentType?: string;
+  /** @nullable */
+  location?: string | null;
+  startDate: string;
+  /** @nullable */
+  endDate?: string | null;
+  currentlyWorking?: boolean;
+  /** @nullable */
+  responsibilities?: string | null;
+  /** @nullable */
+  achievements?: string | null;
+  technologiesUsed?: string[];
+}
+
+export interface UserProject {
+  id: number;
+  userId: number;
+  projectName: string;
+  projectDescription: string;
+  technologiesUsed?: string[];
+  /** @nullable */
+  projectStartDate?: string | null;
+  /** @nullable */
+  projectEndDate?: string | null;
+  /** @nullable */
+  githubUrl?: string | null;
+  /** @nullable */
+  liveUrl?: string | null;
+  /** @nullable */
+  projectImage?: string | null;
+  /** @nullable */
+  keyContributions?: string | null;
+  projectStatus?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserProjectInput {
+  projectName: string;
+  projectDescription: string;
+  technologiesUsed?: string[];
+  /** @nullable */
+  projectStartDate?: string | null;
+  /** @nullable */
+  projectEndDate?: string | null;
+  /** @nullable */
+  githubUrl?: string | null;
+  /** @nullable */
+  liveUrl?: string | null;
+  /** @nullable */
+  projectImage?: string | null;
+  /** @nullable */
+  keyContributions?: string | null;
+  projectStatus?: string;
+}
+
+export interface UserCertification {
+  id: number;
+  userId: number;
+  certificationName: string;
+  issuingOrganization: string;
+  issueDate: string;
+  /** @nullable */
+  expirationDate?: string | null;
+  /** @nullable */
+  credentialId?: string | null;
+  /** @nullable */
+  credentialUrl?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserCertificationInput {
+  certificationName: string;
+  issuingOrganization: string;
+  issueDate: string;
+  /** @nullable */
+  expirationDate?: string | null;
+  /** @nullable */
+  credentialId?: string | null;
+  /** @nullable */
+  credentialUrl?: string | null;
+}
+
+export interface UserSkill {
+  id: number;
+  userId: number;
+  skillName: string;
+  category: string;
+  proficiencyLevel: string;
+  /** @nullable */
+  yearsOfExperience?: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserSkillInput {
+  skillName: string;
+  category?: string;
+  proficiencyLevel?: string;
+  /** @nullable */
+  yearsOfExperience?: number | null;
+}
+
+export interface UserJobPreferences {
+  id: number;
+  userId: number;
+  preferredRoles?: string[];
+  preferredLocations?: string[];
+  /** @nullable */
+  workModePreference?: string | null;
+  /** @nullable */
+  employmentTypePreference?: string | null;
+  /** @nullable */
+  expectedSalaryMin?: number | null;
+  /** @nullable */
+  expectedSalaryMax?: number | null;
+  expectedSalaryCurrency?: string;
+  /** @nullable */
+  experienceLevel?: string | null;
+  preferredIndustries?: string[];
+  preferredTechnologies?: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserJobPreferencesInput {
+  preferredRoles?: string[];
+  preferredLocations?: string[];
+  /** @nullable */
+  workModePreference?: string | null;
+  /** @nullable */
+  employmentTypePreference?: string | null;
+  /** @nullable */
+  expectedSalaryMin?: number | null;
+  /** @nullable */
+  expectedSalaryMax?: number | null;
+  expectedSalaryCurrency?: string;
+  /** @nullable */
+  experienceLevel?: string | null;
+  preferredIndustries?: string[];
+  preferredTechnologies?: string[];
+}
+
+export interface UserSocialLink {
+  id: number;
+  userId: number;
+  platform: string;
+  url: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserSocialLinkInput {
+  platform: string;
+  url: string;
+}
+
 export interface AdminStats {
   totalUsers?: number;
   activeUsers?: number;

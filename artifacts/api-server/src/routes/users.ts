@@ -73,6 +73,20 @@ router.get("/me", resolveUser, async (req, res) => {
       );
     const trackedJobsCount = Number(trackedJobsCountResult.count) || 0;
 
+    // Count total applications
+    const [applicationsCountResult] = await db
+      .select({ count: count() })
+      .from(applicationsTable)
+      .where(eq(applicationsTable.userId, user.id));
+    const applicationsCount = Number(applicationsCountResult.count) || 0;
+
+    // Count resumes
+    const [resumesCountResult] = await db
+      .select({ count: count() })
+      .from(resumesTable)
+      .where(eq(resumesTable.userId, user.id));
+    const resumesCount = Number(resumesCountResult.count) || 0;
+
     // Calculate profile completion percentage
     const profileFields = [
       'name', 'title', 'location', 'phone', 'bio', 'dateOfBirth',
@@ -119,6 +133,8 @@ router.get("/me", resolveUser, async (req, res) => {
       emailVerified: user.emailVerified ?? false,
       savedJobsCount,
       trackedJobsCount,
+      applicationsCount,
+      resumesCount,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     });

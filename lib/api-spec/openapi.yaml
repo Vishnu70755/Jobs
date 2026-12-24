@@ -26,6 +26,20 @@ tags:
     description: Analytics and statistics
   - name: users
     description: User profiles
+  - name: user-education
+    description: User education records
+  - name: user-experience
+    description: User work experience records
+  - name: user-projects
+    description: User project records
+  - name: user-certifications
+    description: User certification records
+  - name: user-skills
+    description: User skill records
+  - name: user-job-preferences
+    description: User job preferences
+  - name: user-social-links
+    description: User social links
   - name: admin
     description: Admin operations
 
@@ -656,6 +670,578 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserProfile"
 
+  # ─── USER EDUCATION ────────────────────────────────────────────────────────────
+
+  /user-education:
+    get:
+      operationId: listUserEducation
+      tags: [user-education]
+      summary: List user education records
+      responses:
+        "200":
+          description: Education records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserEducation"
+    post:
+      operationId: createUserEducation
+      tags: [user-education]
+      summary: Create a user education record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserEducationInput"
+      responses:
+        "201":
+          description: Education record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserEducation"
+
+  /user-education/{id}:
+    get:
+      operationId: getUserEducation
+      tags: [user-education]
+      summary: Get a user education record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Education record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserEducation"
+    patch:
+      operationId: updateUserEducation
+      tags: [user-education]
+      summary: Update a user education record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserEducationInput"
+      responses:
+        "200":
+          description: Education record updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserEducation"
+    delete:
+      operationId: deleteUserEducation
+      tags: [user-education]
+      summary: Delete a user education record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── USER EXPERIENCE ───────────────────────────────────────────────────────────
+
+  /user-experience:
+    get:
+      operationId: listUserExperience
+      tags: [user-experience]
+      summary: List user work experience records
+      responses:
+        "200":
+          description: Experience records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserExperience"
+    post:
+      operationId: createUserExperience
+      tags: [user-experience]
+      summary: Create a user work experience record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserExperienceInput"
+      responses:
+        "201":
+          description: Experience record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserExperience"
+
+  /user-experience/{id}:
+    get:
+      operationId: getUserExperience
+      tags: [user-experience]
+      summary: Get a user work experience record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Experience record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserExperience"
+    patch:
+      operationId: updateUserExperience
+      tags: [user-experience]
+      summary: Update a user work experience record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserExperienceInput"
+      responses:
+        "200":
+          description: Experience record updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserExperience"
+    delete:
+      operationId: deleteUserExperience
+      tags: [user-experience]
+      summary: Delete a user work experience record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── USER PROJECTS ─────────────────────────────────────────────────────────────
+
+  /user-projects:
+    get:
+      operationId: listUserProjects
+      tags: [user-projects]
+      summary: List user project records
+      responses:
+        "200":
+          description: Project records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserProject"
+    post:
+      operationId: createUserProject
+      tags: [user-projects]
+      summary: Create a user project record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProjectInput"
+      responses:
+        "201":
+          description: Project record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProject"
+
+  /user-projects/{id}:
+    get:
+      operationId: getUserProject
+      tags: [user-projects]
+      summary: Get a user project record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Project record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProject"
+    patch:
+      operationId: updateUserProject
+      tags: [user-projects]
+      summary: Update a user project record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProjectInput"
+      responses:
+        "200":
+          description: Project record updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProject"
+    delete:
+      operationId: deleteUserProject
+      tags: [user-projects]
+      summary: Delete a user project record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── USER CERTIFICATIONS ───────────────────────────────────────────────────────
+
+  /user-certifications:
+    get:
+      operationId: listUserCertifications
+      tags: [user-certifications]
+      summary: List user certification records
+      responses:
+        "200":
+          description: Certification records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserCertification"
+    post:
+      operationId: createUserCertification
+      tags: [user-certifications]
+      summary: Create a user certification record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCertificationInput"
+      responses:
+        "201":
+          description: Certification record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserCertification"
+
+  /user-certifications/{id}:
+    get:
+      operationId: getUserCertification
+      tags: [user-certifications]
+      summary: Get a user certification record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Certification record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserCertification"
+    patch:
+      operationId: updateUserCertification
+      tags: [user-certifications]
+      summary: Update a user certification record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCertificationInput"
+      responses:
+        "200":
+          description: Certification record updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserCertification"
+    delete:
+      operationId: deleteUserCertification
+      tags: [user-certifications]
+      summary: Delete a user certification record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── USER SKILLS ───────────────────────────────────────────────────────────────
+
+  /user-skills:
+    get:
+      operationId: listUserSkills
+      tags: [user-skills]
+      summary: List user skill records
+      responses:
+        "200":
+          description: Skill records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserSkill"
+    post:
+      operationId: createUserSkill
+      tags: [user-skills]
+      summary: Create a user skill record
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserSkillInput"
+      responses:
+        "201":
+          description: Skill record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSkill"
+
+  /user-skills/{id}:
+    get:
+      operationId: getUserSkill
+      tags: [user-skills]
+      summary: Get a user skill record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Skill record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSkill"
+    patch:
+      operationId: updateUserSkill
+      tags: [user-skills]
+      summary: Update a user skill record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserSkillInput"
+      responses:
+        "200":
+          description: Skill record updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSkill"
+    delete:
+      operationId: deleteUserSkill
+      tags: [user-skills]
+      summary: Delete a user skill record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── USER JOB PREFERENCES ──────────────────────────────────────────────────────
+
+  /user-job-preferences:
+    get:
+      operationId: getUserJobPreferences
+      tags: [user-job-preferences]
+      summary: Get user job preferences
+      responses:
+        "200":
+          description: Job preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserJobPreferences"
+    post:
+      operationId: createUserJobPreferences
+      tags: [user-job-preferences]
+      summary: Create user job preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserJobPreferencesInput"
+      responses:
+        "201":
+          description: Job preferences created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserJobPreferences"
+    patch:
+      operationId: updateUserJobPreferences
+      tags: [user-job-preferences]
+      summary: Update user job preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserJobPreferencesInput"
+      responses:
+        "200":
+          description: Job preferences updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserJobPreferences"
+    delete:
+      operationId: deleteUserJobPreferences
+      tags: [user-job-preferences]
+      summary: Delete user job preferences
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── USER SOCIAL LINKS ─────────────────────────────────────────────────────────
+
+  /user-social-links:
+    get:
+      operationId: listUserSocialLinks
+      tags: [user-social-links]
+      summary: List user social links
+      responses:
+        "200":
+          description: Social links
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserSocialLink"
+    post:
+      operationId: createUserSocialLink
+      tags: [user-social-links]
+      summary: Create a user social link
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserSocialLinkInput"
+      responses:
+        "201":
+          description: Social link created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSocialLink"
+
+  /user-social-links/{id}:
+    get:
+      operationId: getUserSocialLink
+      tags: [user-social-links]
+      summary: Get a user social link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Social link
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSocialLink"
+    patch:
+      operationId: updateUserSocialLink
+      tags: [user-social-links]
+      summary: Update a user social link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserSocialLinkInput"
+      responses:
+        "200":
+          description: Social link updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSocialLink"
+    delete:
+      operationId: deleteUserSocialLink
+      tags: [user-social-links]
+      summary: Delete a user social link
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Deleted
+
   # ─── ADMIN ──────────────────────────────────────────────────────────────────
 
   /admin/stats:
@@ -1282,6 +1868,376 @@ components:
         githubUrl:
           type: ["string", "null"]
 
+    # ─── USER EDUCATION ──────────────────────────────────────────────────────────
+
+    UserEducation:
+      type: object
+      required: [id, userId, qualification, degree, collegeUniversity, educationStatus, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        qualification:
+          type: string
+        degree:
+          type: ["string", "null"]
+        specialization:
+          type: ["string", "null"]
+        collegeUniversity:
+          type: string
+        universityLocation:
+          type: ["string", "null"]
+        startYear:
+          type: ["integer", "null"]
+        graduationYear:
+          type: ["integer", "null"]
+        cgpaPercentage:
+          type: ["string", "null"]
+        educationStatus:
+          type: string
+        description:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    UserEducationInput:
+      type: object
+      required: [qualification, degree, collegeUniversity]
+      properties:
+        qualification:
+          type: string
+        degree:
+          type: ["string", "null"]
+        specialization:
+          type: ["string", "null"]
+        collegeUniversity:
+          type: string
+        universityLocation:
+          type: ["string", "null"]
+        startYear:
+          type: ["integer", "null"]
+        graduationYear:
+          type: ["integer", "null"]
+        cgpaPercentage:
+          type: ["string", "null"]
+        educationStatus:
+          type: string
+        description:
+          type: ["string", "null"]
+
+    # ─── USER EXPERIENCE ─────────────────────────────────────────────────────────
+
+    UserExperience:
+      type: object
+      required: [id, userId, jobTitle, companyName, startDate, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        jobTitle:
+          type: string
+        companyName:
+          type: string
+        employmentType:
+          type: string
+        location:
+          type: ["string", "null"]
+        startDate:
+          type: string
+        endDate:
+          type: ["string", "null"]
+        currentlyWorking:
+          type: boolean
+        responsibilities:
+          type: ["string", "null"]
+        achievements:
+          type: ["string", "null"]
+        technologiesUsed:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    UserExperienceInput:
+      type: object
+      required: [jobTitle, companyName, startDate]
+      properties:
+        jobTitle:
+          type: string
+        companyName:
+          type: string
+        employmentType:
+          type: string
+        location:
+          type: ["string", "null"]
+        startDate:
+          type: string
+        endDate:
+          type: ["string", "null"]
+        currentlyWorking:
+          type: boolean
+        responsibilities:
+          type: ["string", "null"]
+        achievements:
+          type: ["string", "null"]
+        technologiesUsed:
+          type: array
+          items:
+            type: string
+
+    # ─── USER PROJECTS ───────────────────────────────────────────────────────────
+
+    UserProject:
+      type: object
+      required: [id, userId, projectName, projectDescription, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        projectName:
+          type: string
+        projectDescription:
+          type: string
+        technologiesUsed:
+          type: array
+          items:
+            type: string
+        projectStartDate:
+          type: ["string", "null"]
+        projectEndDate:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        liveUrl:
+          type: ["string", "null"]
+        projectImage:
+          type: ["string", "null"]
+        keyContributions:
+          type: ["string", "null"]
+        projectStatus:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    UserProjectInput:
+      type: object
+      required: [projectName, projectDescription]
+      properties:
+        projectName:
+          type: string
+        projectDescription:
+          type: string
+        technologiesUsed:
+          type: array
+          items:
+            type: string
+        projectStartDate:
+          type: ["string", "null"]
+        projectEndDate:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        liveUrl:
+          type: ["string", "null"]
+        projectImage:
+          type: ["string", "null"]
+        keyContributions:
+          type: ["string", "null"]
+        projectStatus:
+          type: string
+
+    # ─── USER CERTIFICATIONS ─────────────────────────────────────────────────────
+
+    UserCertification:
+      type: object
+      required: [id, userId, certificationName, issuingOrganization, issueDate, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        certificationName:
+          type: string
+        issuingOrganization:
+          type: string
+        issueDate:
+          type: string
+        expirationDate:
+          type: ["string", "null"]
+        credentialId:
+          type: ["string", "null"]
+        credentialUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    UserCertificationInput:
+      type: object
+      required: [certificationName, issuingOrganization, issueDate]
+      properties:
+        certificationName:
+          type: string
+        issuingOrganization:
+          type: string
+        issueDate:
+          type: string
+        expirationDate:
+          type: ["string", "null"]
+        credentialId:
+          type: ["string", "null"]
+        credentialUrl:
+          type: ["string", "null"]
+
+    # ─── USER SKILLS ─────────────────────────────────────────────────────────────
+
+    UserSkill:
+      type: object
+      required: [id, userId, skillName, category, proficiencyLevel, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        skillName:
+          type: string
+        category:
+          type: string
+        proficiencyLevel:
+          type: string
+        yearsOfExperience:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    UserSkillInput:
+      type: object
+      required: [skillName]
+      properties:
+        skillName:
+          type: string
+        category:
+          type: string
+        proficiencyLevel:
+          type: string
+        yearsOfExperience:
+          type: ["integer", "null"]
+
+    # ─── USER JOB PREFERENCES ────────────────────────────────────────────────────
+
+    UserJobPreferences:
+      type: object
+      required: [id, userId, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        preferredRoles:
+          type: array
+          items:
+            type: string
+        preferredLocations:
+          type: array
+          items:
+            type: string
+        workModePreference:
+          type: ["string", "null"]
+        employmentTypePreference:
+          type: ["string", "null"]
+        expectedSalaryMin:
+          type: ["integer", "null"]
+        expectedSalaryMax:
+          type: ["integer", "null"]
+        expectedSalaryCurrency:
+          type: string
+        experienceLevel:
+          type: ["string", "null"]
+        preferredIndustries:
+          type: array
+          items:
+            type: string
+        preferredTechnologies:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    UserJobPreferencesInput:
+      type: object
+      properties:
+        preferredRoles:
+          type: array
+          items:
+            type: string
+        preferredLocations:
+          type: array
+          items:
+            type: string
+        workModePreference:
+          type: ["string", "null"]
+        employmentTypePreference:
+          type: ["string", "null"]
+        expectedSalaryMin:
+          type: ["integer", "null"]
+        expectedSalaryMax:
+          type: ["integer", "null"]
+        expectedSalaryCurrency:
+          type: string
+        experienceLevel:
+          type: ["string", "null"]
+        preferredIndustries:
+          type: array
+          items:
+            type: string
+        preferredTechnologies:
+          type: array
+          items:
+            type: string
+
+    # ─── USER SOCIAL LINKS ───────────────────────────────────────────────────────
+
+    UserSocialLink:
+      type: object
+      required: [id, userId, platform, url, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        platform:
+          type: string
+        url:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    UserSocialLinkInput:
+      type: object
+      required: [platform, url]
+      properties:
+        platform:
+          type: string
+        url:
+          type: string
     # ─── ADMIN ───────────────────────────────────────────────────────────────
     AdminStats:
       type: object

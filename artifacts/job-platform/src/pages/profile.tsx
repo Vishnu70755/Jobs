@@ -171,7 +171,7 @@ const COMPLETION_FIELDS = [
 
 export default function Profile() {
   const { user: clerkUser } = useUser();
-  const { data: profile, isLoading } = useGetMyProfile();
+  const { data: profile, isLoading, isError, error, refetch } = useGetMyProfile();
   const updateProfile = useUpdateMyProfile();
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -186,7 +186,7 @@ export default function Profile() {
     bio: "",
     dateOfBirth: "",
     gender: "",
-    profile: "",
+    portfolio: "",
     experience: "",
     targetRole: "",
     linkedinUrl: "",
@@ -197,6 +197,8 @@ export default function Profile() {
     resumeFileName: "",
     savedJobsCount: 0,
     trackedJobsCount: 0,
+    applicationsCount: 0,
+    resumesCount: 0,
   });
   const [skillInput, setSkillInput] = useState("");
   const [initialized, setInitialized] = useState(false);
@@ -208,21 +210,23 @@ export default function Profile() {
         name: (profile.name || clerkUser.fullName) ?? "",
         title: profile.title ?? "",
         location: profile.location ?? "",
-        phone: (profile as any).phone ?? "",
-        bio: (profile as any).bio ?? "",
-        dateOfBirth: (profile as any).dateOfBirth ?? "",
-        gender: (profile as any).gender ?? "",
-        portfolio: (profile as any).profile ?? "",
+        phone: ((profile as any).phone ?? "") as string,
+        bio: ((profile as any).bio ?? "") as string,
+        dateOfBirth: ((profile as any).dateOfBirth ?? "") as string,
+        gender: ((profile as any).gender ?? "") as string,
+        portfolio: ((profile as any).portfolio ?? "") as string,
         experience: profile.experience ?? "",
         targetRole: profile.targetRole ?? "",
         linkedinUrl: profile.linkedinUrl ?? "",
         githubUrl: profile.githubUrl ?? "",
         skills: (profile.skills as string[]) ?? [],
-        role: (profile as any).role ?? "",
-        resumeUrl: profile.resumeUrl ?? "",
-        resumeFileName: profile.resumeFileName ?? "",
-        savedJobsCount: profile.savedJobsCount ?? 0,
-        trackedJobsCount: profile.trackedJobsCount ?? 0,
+        role: ((profile as any).role ?? "") as string,
+        resumeUrl: ((profile as any).resumeUrl ?? "") as string,
+        resumeFileName: ((profile as any).resumeFileName ?? "") as string,
+        savedJobsCount: Number((profile as any).savedJobsCount) ?? 0,
+        trackedJobsCount: Number((profile as any).trackedJobsCount) ?? 0,
+        applicationsCount: Number((profile as any).applicationsCount) ?? 0,
+        resumesCount: Number((profile as any).resumesCount) ?? 0,
       });
       setInitialized(true);
     }
@@ -279,16 +283,23 @@ export default function Profile() {
         name: (profile.name || clerkUser?.fullName) ?? "",
         title: profile.title ?? "",
         location: profile.location ?? "",
-        phone: (profile as any).phone ?? "",
-        bio: (profile as any).bio ?? "",
-        dateOfBirth: (profile as any).dateOfBirth ?? "",
-        gender: (profile as any).gender ?? "",
-        portfolio: (profile as any).portfolio ?? "",
+        phone: ((profile as any).phone ?? "") as string,
+        bio: ((profile as any).bio ?? "") as string,
+        dateOfBirth: ((profile as any).dateOfBirth ?? "") as string,
+        gender: ((profile as any).gender ?? "") as string,
+        portfolio: ((profile as any).portfolio ?? "") as string,
         experience: profile.experience ?? "",
         targetRole: profile.targetRole ?? "",
         linkedinUrl: profile.linkedinUrl ?? "",
         githubUrl: profile.githubUrl ?? "",
         skills: (profile.skills as string[]) ?? [],
+        role: ((profile as any).role ?? "") as string,
+        resumeUrl: ((profile as any).resumeUrl ?? "") as string,
+        resumeFileName: ((profile as any).resumeFileName ?? "") as string,
+        savedJobsCount: Number((profile as any).savedJobsCount) ?? 0,
+        trackedJobsCount: Number((profile as any).trackedJobsCount) ?? 0,
+        applicationsCount: Number((profile as any).applicationsCount) ?? 0,
+        resumesCount: Number((profile as any).resumesCount) ?? 0,
       });
     }
     setEditMode(false);
@@ -303,6 +314,22 @@ export default function Profile() {
     } catch {
       toast({ title: "Save failed", description: "Please try again.", variant: "destructive" });
     }
+  }
+
+  if (isError) {
+    // Fetch failed (e.g. auth token not yet attached on first load). Showing only
+    // skeletons here would leave the profile appearing "not displayed" forever,
+    // so surface the error with a retry instead.
+    return (
+      <div className="p-6 max-w-3xl mx-auto text-center">
+        <AlertCircle className="mx-auto h-12 w-12 text-destructive mb-3" />
+        <h2 className="text-lg font-semibold">Couldn't load your profile</h2>
+        <p className="text-muted-foreground mb-5">
+          {error?.message ?? "Unable to load profile information."}
+        </p>
+        <Button onClick={() => refetch()}>Try again</Button>
+      </div>
+    );
   }
 
   if (isLoading || !initialized) {
@@ -368,7 +395,7 @@ export default function Profile() {
                     <span className="flex items-center gap-1.5">
                       <FileText className="w-4 h-4" />
                       <span className="font-medium">Resume:</span>
-                      <span className="ml-2">{form.resumeCount > 0 ? 'Available' : 'Not set'}</span>
+                      <span className="ml-2">{form.resumesCount > 0 ? 'Available' : 'Not set'}</span>
                     </span>
                   </div>
                   <div>
@@ -382,7 +409,7 @@ export default function Profile() {
                     <span className="flex items-center gap-1.5">
                       <Briefcase className="w-4 h-4" />
                       <span className="font-medium">Tracked Jobs:</span>
-                      <span className="ml-2">{form.applicationCount}</span>
+                      <span className="ml-2">{form.applicationsCount}</span>
                     </span>
                   </div>
                 </div>
