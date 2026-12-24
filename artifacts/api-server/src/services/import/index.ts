@@ -65,6 +65,10 @@ export class ImportServiceManager {
       // Schedule each enabled source
       configs.forEach(config => {
         if (config.isEnabled && config.intervalMinutes > 0) {
+          // Derive the import source enum key from the display name
+          // (e.g. "LinkedIn" -> "linkedin", "Company Career Pages" -> "company_career_pages")
+          const enumKey = (config.name ?? "").toLowerCase().replace(/ /g, '_') as ImportSourceEnum;
+
           let cronExpression: string;
 
           // Convert intervalMinutes to proper cron expression
@@ -78,7 +82,7 @@ export class ImportServiceManager {
               // For simplicity, we'll default to hourly for problematic intervals
               // In production, you might want to use a more sophisticated scheduling library
               cronExpression = `0 * * * *`; // Default to hourly
-              logger.warn({ source: config.source, interval: config.intervalMinutes },
+              logger.warn({ source: enumKey, interval: config.intervalMinutes },
                 `Interval ${config.intervalMinutes} minutes doesn't divide evenly into an hour, defaulting to hourly`);
             }
           } else {
@@ -89,16 +93,16 @@ export class ImportServiceManager {
             } else {
               // For non-integer hours, default to daily
               cronExpression = `0 0 * * *`; // Default to daily at midnight
-              logger.warn({ source: config.source, interval: config.intervalMinutes },
+              logger.warn({ source: enumKey, interval: config.intervalMinutes },
                 `Interval ${config.intervalMinutes} minutes doesn't divide evenly into hours, defaulting to daily`);
             }
           }
 
           const job = cron.schedule(cronExpression, async () => {
             try {
-              logger.info({ source: config.source }, `Starting scheduled import for ${config.source}`);
+              logger.info({ source: enumKey }, `Starting scheduled import for ${config.name}`);
 
-              const service = this.getService(config.source as ImportSourceEnum);
+              const service = this.getService(enumKey);
               if (service) {
                 await service.startImport();
 
@@ -110,11 +114,11 @@ export class ImportServiceManager {
                   .where(eq(importSourceConfigsTable.id, config.id));
               }
             } catch (error) {
-              logger.error({ source: config.source, error }, `Scheduled import failed for ${config.source}`);
+              logger.error({ source: enumKey, error }, `Scheduled import failed for ${config.name}`);
             }
           });
 
-          logger.info({ source: config.source, interval: config.intervalMinutes, cronExpression }, `Scheduled import job`);
+          logger.info({ source: enumKey, interval: config.intervalMinutes, cronExpression }, `Scheduled import job`);
         }
       });
 
@@ -199,7 +203,9 @@ export class ImportServiceManager {
   }>> {
     const configs = await db.select().from(importSourceConfigsTable);
     const statusPromises = configs.map(async (config) => {
-      const service = this.getService(config.source as ImportSourceEnum);
+      // Derive the import source enum key from the display name
+      const enumKey = (config.name ?? "").toLowerCase().replace(/ /g, '_') as ImportSourceEnum;
+      const service = this.getService(enumKey);
       const status = service ? await service.getStatus() : {
         status: "idle",
         lastRun: null,
@@ -208,7 +214,7 @@ export class ImportServiceManager {
       };
 
       return {
-        source: config.source,
+        source: enumKey,
         status: status.status,
         lastRun: status.lastRun,
         nextScheduledRun: status.nextScheduledRun,
@@ -238,27 +244,29 @@ export class ImportServiceManager {
 
     // Get all existing configurations in a single query to avoid N+1 problem
     const existingConfigs = await db
-      .select({ source: importSourceConfigsTable.source })
+      .select({ name: importSourceConfigsTable.name })
       .from(importSourceConfigsTable);
 
     // Create a set of existing source names for O(1) lookup
-    const existingSources = new Set(existingConfigs.map(c => c.source));
+    const existingSources = new Set(existingConfigs.map(c => c.name));
 
     for (const config of defaultConfigs) {
+      // Derive a display name from the source key (e.g. "linkedin" -> "Linkedin")
+      const displayName = config.source.charAt(0).toUpperCase() + config.source.slice(1);
+
       // Skip if this configuration already exists
-      if (existingSources.has(config.source)) {
+      if (existingSources.has(displayName)) {
         continue;
       }
 
       await db.insert(importSourceConfigsTable).values({
-        source: config.source,
+        name: displayName,
         isEnabled: config.isEnabled,
         intervalMinutes: config.intervalMinutes,
-        config: {},
         nextScheduledRun: new Date(Date.now() + config.intervalMinutes * 60 * 1000)
       });
 
-      logger.info({ source: config.source }, `Created default import configuration`);
+      logger.info({ source: config.source, name: displayName }, `Created default import configuration`);
     }
   }
 
