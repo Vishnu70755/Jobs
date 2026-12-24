@@ -3,6 +3,7 @@ import React from "react";
 import { useState, useCallback, useEffect } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { toast } from "@/hooks/use-toast";
+import { customFetch } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -54,25 +55,14 @@ interface LogEntry {
 
 // Fetch all sources
 async function fetchSources(): Promise<Source[]> {
-  const res = await fetch("/admin/source", {
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (!res.ok) {
-    throw new Error("Failed to fetch sources");
-  }
-  const data = await res.json();
+  const data = await customFetch<{ sources: Source[] }>("/admin/source");
   return data.sources;
 }
 
 // Create a new source
 async function createSource(data: Omit<Source, "id" | "createdAt" | "updatedAt" | "lastRun" | "jobsImported">): Promise<Source> {
-  const res = await fetch("/admin/source", {
+  const result = await customFetch<{ source: Source }>("/admin/source", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify({
       ...data,
       // Set defaults for fields not provided
@@ -80,26 +70,15 @@ async function createSource(data: Omit<Source, "id" | "createdAt" | "updatedAt" 
       jobsImported: 0,
     }),
   });
-  if (!res.ok) {
-    throw new Error("Failed to create source");
-  }
-  const result = await res.json();
   return result.source;
 }
 
 // Update an existing source
 async function updateSource(id: number, data: Partial<Source>): Promise<Source> {
-  const res = await fetch(`/admin/source/${id}`, {
+  const result = await customFetch<{ source: Source }>(`/admin/source/${id}`, {
     method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(data),
   });
-  if (!res.ok) {
-    throw new Error("Failed to update source");
-  }
-  const result = await res.json();
   return result.source;
 }
 
@@ -211,15 +190,8 @@ export default function SourcesPage() {
 
   // Delete source mutation
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => fetch(`/admin/source/${id}`, {
+    mutationFn: (id: number) => customFetch(`/admin/source/${id}`, {
       method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }).then(async (res) => {
-      if (!res.ok) {
-        throw new Error("Failed to delete source");
-      }
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sources"] });
@@ -232,16 +204,8 @@ export default function SourcesPage() {
 
   // Enable source mutation
   const enableMutation = useMutation({
-    mutationFn: (id: number) => fetch(`/admin/source/${id}/enable`, {
+    mutationFn: (id: number) => customFetch(`/admin/source/${id}/enable`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }).then(async (res) => {
-      if (!res.ok) {
-        throw new Error("Failed to enable source");
-      }
-      return res.json();
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sources"] });
@@ -254,16 +218,8 @@ export default function SourcesPage() {
 
   // Disable source mutation
   const disableMutation = useMutation({
-    mutationFn: (id: number) => fetch(`/admin/source/${id}/disable`, {
+    mutationFn: (id: number) => customFetch(`/admin/source/${id}/disable`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    }).then(async (res) => {
-      if (!res.ok) {
-        throw new Error("Failed to disable source");
-      }
-      return res.json();
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sources"] });
@@ -278,15 +234,9 @@ export default function SourcesPage() {
   const fetchLogsForSource = async (sourceId: number) => {
     setLogsLoading(true);
     try {
-      const res = await fetch(`/admin/import-sources/${sourceId}/logs`, {
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if (!res.ok) {
-        throw new Error("Failed to fetch logs");
-      }
-      const data = await res.json();
+      const data = await customFetch<{ success: boolean; data: LogEntry[] }>(
+        `/admin/import-sources/${sourceId}/logs`
+      );
       // The API returns { success: true, data: [...] }
       if (data.success && Array.isArray(data.data)) {
         setLogs(data.data);
@@ -304,16 +254,10 @@ export default function SourcesPage() {
   // Function to retry a log
   const retryLog = async (sourceId: number, logId: number) => {
     try {
-      const res = await fetch(`/admin/import-sources/${sourceId}/logs/${logId}/retry`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if (!res.ok) {
-        throw new Error("Failed to retry log");
-      }
-      const data = await res.json();
+      const data = await customFetch<{ success: boolean }>(
+        `/admin/import-sources/${sourceId}/logs/${logId}/retry`,
+        { method: "POST" }
+      );
       if (data.success) {
         toast({ title: "Retry initiated successfully" });
         // Refetch logs after retry

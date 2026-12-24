@@ -1,6 +1,10 @@
 import React from "react";
- 
+
 import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { useUser } from "@clerk/react";
+import { customFetch, useGetMyProfile } from "@workspace/api-client-react";
+import { toast } from "@/hooks/use-toast";
 import {
   Card,
   CardContent,
@@ -11,7 +15,6 @@ import {
   Button,
   Input,
   Label,
-  Select,
   Separator,
   Skeleton,
 } from "@/components/ui";
@@ -19,6 +22,7 @@ import {
   ArrowUpDown,
   Calendar,
   Check,
+  Lock,
   Search,
   Trash2,
   X,
@@ -55,31 +59,45 @@ async function fetchEmailLogs(
     status: statusFilter,
     event: eventFilter,
   });
-  const res = await fetch(`/admin/email-logs?${params.toString()}`, {
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (!res.ok) {
-    throw new Error("Failed to fetch email logs");
-  }
-  return await res.json();
+  return customFetch<{ emailLogs: EmailLog[]; total: number }>(
+    `/admin/email-logs?${params.toString()}`,
+    { method: "GET" }
+  );
 }
 
 // Retry a failed email log
 async function retryEmailLog(id: number): Promise<void> {
-  const res = await fetch(`/admin/email-logs/${id}/retry`, {
+  await customFetch(`/admin/email-logs/${id}/retry`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
   });
-  if (!res.ok) {
-    throw new Error("Failed to retry email");
-  }
+}
+
+function AccessDenied() {
+  const [, setLocation] = useLocation();
+  return (
+    <div className="flex flex-col items-center justify-center h-full gap-5 text-center p-8">
+      <div className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center">
+        <Lock className="w-10 h-10 text-destructive" />
+      </div>
+      <div>
+        <h2 className="text-3xl font-bold text-destructive">Admin Access Denied</h2>
+        <p className="text-muted-foreground mt-2 max-w-sm">
+          You don't have admin access. This page is restricted to administrators only.
+        </p>
+      </div>
+      <Button onClick={() => setLocation("/sign-in")} className="gap-2">
+        Sign In Now
+      </Button>
+    </div>
+  );
 }
 
 export default function EmailLogsPage() {
+  const { user } = useUser();
+  const { data: profile } = useGetMyProfile({});
+  const userRole = (profile?.role as string) ?? "";
+  const isAdmin = userRole === "admin" || userRole === "temp_admin";
+
   const [emailLogs, setEmailLogs] = useState<EmailLog[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -89,6 +107,10 @@ export default function EmailLogsPage() {
   const [eventFilter, setEventFilter] = useState("");
   const [loading, setLoading] = useState(false);
   const [retryingId, setRetryingId] = useState<number | null>(null);
+
+  if (!isAdmin) {
+    return <AccessDenied />;
+  }
 
   // Fetch email logs
   const fetchData = async () => {
@@ -169,65 +191,60 @@ export default function EmailLogsPage() {
           </div>
           <div className="flex items-center gap-2">
             <label className="text-sm">Status:</label>
-            <Select
+            <select
               value={statusFilter}
-              onValueChange={(value) => setStatusFilter(value ?? "")}
+              onChange={(e) => setStatusFilter(e.target.value)}
               className="select sm-sm w-24"
             >
-              <Select.Value placeholder="All" />
-              <Select.Content>
-                <Select.Item value="sent">Sent</Select.Item>
-                <Select.Item value="failed">Failed</Select.Item>
-                <Select.Item value="pending">Pending</Select.Item>
-              </Select.Content>
-            </Select>
+              <option value="">All</option>
+              <option value="sent">Sent</option>
+              <option value="failed">Failed</option>
+              <option value="pending">Pending</option>
+            </select>
           </div>
           <div className="flex items-center gap-2">
             <label className="text-sm">Event:</label>
-            <Select
+            <select
               value={eventFilter}
-              onValueChange={(value) => setEventFilter(value ?? "")}
+              onChange={(e) => setEventFilter(e.target.value)}
               className="select sm-sm w-32"
             >
-              <Select.Value placeholder="All Events" />
-              <Select.Content>
-                {/* Common events - could be fetched dynamically but hardcoded for simplicity */}
-                <Select.Item value="user_registration">User Registration</Select.Item>
-                <Select.Item value="user_login">User Login</Select.Item>
-                <Select.Item value="job_application">Job Application</Select.Item>
-                <Select.Item value="ats_analysis">ATS Analysis</Select.Item>
-                <Select.Item value="interview_scheduled">Interview Scheduled</Select.Item>
-                <Select.Item value="interview_reminder">Interview Reminder</Select.Item>
-                <Select.Item value="interview_cancelled">Interview Cancelled</Select.Item>
-                <Select.Item value="password_reset">Password Reset</Select.Item>
-                <Select.Item value="admin_new_user">Admin New User</Select.Item>
-                <Select.Item value="admin_login">Admin Login</Select.Item>
-                <Select.Item value="admin_user_login">Admin User Login</Select.Item>
-                <Select.Item value="import_started">Import Started</Select.Item>
-                <Select.Item value="import_completed">Import Completed</Select.Item>
-                <Select.Item value="import_failed">Import Failed</Select.Item>
-                <Select.Item value="source_added">Source Added</Select.Item>
-                <Select.Item value="source_updated">Source Updated</Select.Item>
-                <Select.Item value="source_disabled">Source Disabled</Select.Item>
-                <Select.Item value="source_enabled">Source Enabled</Select.Item>
-                <Select.Item value="source_deleted">Source Deleted</Select.Item>
-                <Select.Item value="daily_summary">Daily Summary</Select.Item>
-                <Select.Item value="system_error">System Error</Select.Item>
-              </Select.Content>
-            </Select>
+              <option value="">All Events</option>
+              <option value="user_registration">User Registration</option>
+              <option value="user_login">User Login</option>
+              <option value="job_application">Job Application</option>
+              <option value="ats_analysis">ATS Analysis</option>
+              <option value="interview_scheduled">Interview Scheduled</option>
+              <option value="interview_reminder">Interview Reminder</option>
+              <option value="interview_cancelled">Interview Cancelled</option>
+              <option value="password_reset">Password Reset</option>
+              <option value="admin_new_user">Admin New User</option>
+              <option value="admin_login">Admin Login</option>
+              <option value="admin_user_login">Admin User Login</option>
+              <option value="import_started">Import Started</option>
+              <option value="import_completed">Import Completed</option>
+              <option value="import_failed">Import Failed</option>
+              <option value="source_added">Source Added</option>
+              <option value="source_updated">Source Updated</option>
+              <option value="source_disabled">Source Disabled</option>
+              <option value="source_enabled">Source Enabled</option>
+              <option value="source_deleted">Source Deleted</option>
+              <option value="daily_summary">Daily Summary</option>
+              <option value="system_error">System Error</option>
+            </select>
           </div>
           <div className="flex items-center gap-2">
             <label className="text-sm">Limit:</label>
-            <Select
+            <select
               value={limit}
-              onValueChange={(value) => setLimit(Number(value ?? 50))}
+              onChange={(e) => setLimit(Number(e.target.value ?? 50))}
               className="select sm-sm w-16"
             >
-              <Select.Item value="25">25</Select.Item>
-              <Select.Item value="50">50</Select.Item>
-              <Select.Item value="100">100</Select.Item>
-              <Select.Item value="200">200</Select.Item>
-            </Select>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="200">200</option>
+            </select>
           </div>
         </div>
       </div>

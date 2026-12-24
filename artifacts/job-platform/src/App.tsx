@@ -30,6 +30,7 @@ const Notifications = lazy(() => import("@/pages/notifications"));
 const Profile = lazy(() => import("@/pages/profile"));
 const Admin = lazy(() => import("@/pages/admin"));
 const Sources = lazy(() => import("@/pages/admin/sources"));
+const EmailLogs = lazy(() => import("@/pages/admin/emailLogs"));
 const AtsBuilder = lazy(() => import("@/pages/ats-builder"));
 
 const queryClient = new QueryClient();
@@ -261,6 +262,7 @@ function ClerkProviderWithRoutes() {
           <Route path="/profile"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Profile /></Suspense></ProtectedRoute></Route>
           <Route path="/admin"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Admin /></Suspense></ProtectedRoute></Route>
           <Route path="/admin/sources"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Sources /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/email-logs"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><EmailLogs /></Suspense></ProtectedRoute></Route>
           <Route path="/ats-builder"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AtsBuilder /></Suspense></ProtectedRoute></Route>
 
           <Route component={NotFound} />

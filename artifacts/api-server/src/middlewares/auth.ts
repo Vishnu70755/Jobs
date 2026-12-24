@@ -153,9 +153,38 @@ export async function resolveUser(req: Request, res: Response, next: NextFunctio
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   const user = (req as any).dbUser;
   const adminRole = process.env.ADMIN_ROLE ?? "admin";
-  if (!user || (user.role !== adminRole && user.role !== "temp_admin")) {
+  if (
+    !user ||
+    (user.role !== adminRole && user.role !== "temp_admin") ||
+    user.isSuspended === true
+  ) {
     res.status(403).json({ error: "Forbidden" });
     return;
   }
   next();
+}
+
+/**
+ * requireMainAdmin — only the configured MAIN_ADMIN_EMAIL may pass.
+ * Enforced on the backend using the dbUser's email (from Clerk session),
+ * never from frontend/localStorage. Protects the single Main Admin account.
+ */
+export function requireMainAdmin(req: Request, res: Response, next: NextFunction) {
+  const user = (req as any).dbUser;
+  const mainAdminEmail = process.env.MAIN_ADMIN_EMAIL;
+  if (!user || !mainAdminEmail || user.email !== mainAdminEmail) {
+    res.status(403).json({ error: "Forbidden: Main Admin access required" });
+    return;
+  }
+  next();
+}
+
+/**
+ * isMainAdmin — boolean helper for route handlers that need to treat the
+ * Main Admin differently (e.g. allowing them to manage other admins).
+ */
+export function isMainAdmin(user: { email?: string } | null | undefined): boolean {
+  if (!user) return false;
+  const mainAdminEmail = process.env.MAIN_ADMIN_EMAIL;
+  return Boolean(mainAdminEmail && user.email === mainAdminEmail);
 }

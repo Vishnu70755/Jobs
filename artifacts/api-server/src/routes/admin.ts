@@ -2,9 +2,10 @@ import { Router } from "express";
 import { clerkClient } from "@clerk/express";
 import { db, usersTable, applicationsTable, jobsTable, resumesTable, atsReportsTable, importJobsTable, importSourceConfigsTable, savedJobsTable } from "@workspace/db";
 import { eq, ilike, desc, sql, and, inArray } from "drizzle-orm";
-import { resolveUser, requireAdmin } from "../middlewares/auth";
+import { resolveUser, requireAdmin, requireMainAdmin, isMainAdmin } from "../middlewares/auth";
 import importRoutes from "./admin/import";
 import importSourcesRoutes from "./admin/import-sources";
+import { emailLogsTable } from "@workspace/db";
 
 const router = Router();
 
@@ -38,6 +39,75 @@ router.get("/stats", resolveUser, requireAdmin, async (req, res) => {
       newUsersThisWeek: Number(newUsersThisWeek) || 0,
       applicationsThisWeek: Number(applicationsThisWeek) || 0,
     });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// GET /admin/email-logs — list email logs (Main Admin only)
+router.get("/email-logs", resolveUser, requireMainAdmin, async (req, res) => {
+  try {
+    const page = Math.max(1, parseInt((req.query.page as string) ?? "1"));
+    const limit = Math.min(100, Math.max(1, parseInt((req.query.limit as string) ?? "50")));
+    const offset = (page - 1) * limit;
+    const search = (req.query.search as string) ?? "";
+    const statusFilter = (req.query.status as string) ?? "";
+    const eventFilter = (req.query.event as string) ?? "";
+
+    const conditions: any[] = [];
+    if (search) {
+      conditions.push(
+        sql`${emailLogsTable.recipient} ILIKE ${`%${search}%`} OR ${emailLogsTable.subject} ILIKE ${`%${search}%`} OR ${emailLogsTable.event} ILIKE ${`%${search}%`}`
+      );
+    }
+    if (statusFilter) {
+      conditions.push(eq(emailLogsTable.status, statusFilter));
+    }
+    if (eventFilter) {
+      conditions.push(eq(emailLogsTable.event, eventFilter));
+    }
+
+    const [logs, [{ count }]] = await Promise.all([
+      db.select()
+        .from(emailLogsTable)
+        .where(conditions.length > 0 ? and(...conditions) : undefined)
+        .orderBy(desc(emailLogsTable.createdAt))
+        .offset(offset)
+        .limit(limit),
+      db.select({ count: sql<number>`count(*)` })
+        .from(emailLogsTable)
+        .where(conditions.length > 0 ? and(...conditions) : undefined),
+    ]);
+
+    res.json({ emailLogs: logs, total: Number(count), page });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// POST /admin/email-logs/:id/retry — retry a failed email (Main Admin only)
+router.post("/email-logs/:id/retry", resolveUser, requireMainAdmin, async (req, res) => {
+  try {
+    const id = parseInt(req.params["id"] as string, 10);
+    if (isNaN(id)) {
+      return res.status(400).json({ error: "Invalid email log ID" });
+    }
+
+    const existing = await db.query.emailLogsTable.findFirst({
+      where: eq(emailLogsTable.id, id),
+    });
+    if (!existing) {
+      return res.status(404).json({ error: "Email log not found" });
+    }
+
+    // Mark as retried (increment retry count, reset status to pending for re-send)
+    await db.update(emailLogsTable)
+      .set({ retryCount: (existing.retryCount ?? 0) + 1, status: "pending", updatedAt: new Date() })
+      .where(eq(emailLogsTable.id, id));
+
+    res.json({ success: true, message: "Email retry queued" });
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Internal server error" });
@@ -269,17 +339,31 @@ router.patch("/users/:id/role", resolveUser, requireAdmin, async (req, res) => {
       return res.status(404).json({ error: "User not found" });
     }
 
-    // The main admin (by email) can never be demoted.
-    if (targetUser.email === process.env.MAIN_ADMIN_EMAIL) {
+    const mainAdminEmail = process.env.MAIN_ADMIN_EMAIL;
+    const currentIsMainAdmin = isMainAdmin(currentUser);
+
+    // The main admin (by email) can never be demoted or modified by anyone else.
+    if (targetUser.email === mainAdminEmail) {
       return res.status(403).json({ error: "Cannot change the main admin's role" });
     }
 
     // A temp_admin cannot modify the main admin.
-    if (currentUser.role === "temp_admin" && targetUser.email === process.env.MAIN_ADMIN_EMAIL) {
+    if (currentUser.role === "temp_admin" && targetUser.email === mainAdminEmail) {
       return res.status(403).json({ error: "Temp admin cannot modify the main admin" });
     }
 
-    // A temp_admin cannot assign the "admin" role (only temp_admin is allowed).
+    // Only the Main Admin can assign or receive the "admin" (Super Admin) role.
+    // No duplicate Super Admin accounts are allowed.
+    if (role === "admin") {
+      if (!currentIsMainAdmin) {
+        return res.status(403).json({ error: "Only the Main Admin can assign the Super Admin role" });
+      }
+      if (targetUser.email !== mainAdminEmail) {
+        return res.status(403).json({ error: "Only the Main Admin email can hold the Super Admin role" });
+      }
+    }
+
+    // A temp_admin cannot assign the "admin" role.
     if (currentUser.role === "temp_admin" && role === "admin") {
       return res.status(403).json({ error: "Temp admin cannot assign admin role" });
     }

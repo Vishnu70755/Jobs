@@ -31,6 +31,7 @@ const navItems = [
   { href: "/ai",            label: "AI Assistant",  icon: MessageSquare },
   { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/admin",         label: "Admin",         icon: ShieldAlert },
+  { href: "/admin/email-logs", label: "Email Logs", icon: FileText },
 ];
 
 function ProfileCompletionRing({ pct }: { pct: number }) {
