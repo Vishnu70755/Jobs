@@ -7,20 +7,6 @@ export const usersTable = pgTable("users", {
   clerkId: text("clerk_id").notNull().unique(),
   email: text("email").notNull().unique(),
   name: text("name"),
-  title: text("title"),
-  location: text("location"),
-  skills: text("skills").array().default([]),
-  experience: text("experience"),
-  targetRole: text("target_role"),
-  linkedinUrl: text("linkedin_url"),
-  githubUrl: text("github_url"),
-  phone: text("phone"),
-  bio: text("bio"),
-  dateOfBirth: text("date_of_birth"),
-  gender: text("gender"),
-  portfolio: text("portfolio"),
-  role: text("role").notNull().default("user"),
-  isSuspended: boolean("is_suspended").notNull().default(false),
   emailVerified: boolean("email_verified").notNull().default(false),
   emailVerificationToken: text("email_verification_token"),
   emailVerificationExpires: timestamp("email_verification_expires"),
@@ -32,8 +18,6 @@ export const usersTable = pgTable("users", {
   lastSessionId: text("last_session_id"),
   // Track last login timestamp
   lastLoginAt: timestamp("last_login_at"),
-  // Track if admin notification has been sent for this user
-  adminNotificationSent: boolean("admin_notification_sent").notNull().default(false),
 });
 
 export const insertUserSchema = createInsertSchema(usersTable).omit({ id: true, createdAt: true, updatedAt: true });

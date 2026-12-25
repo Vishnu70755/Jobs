@@ -1,14 +1,14 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { mailService } from "../lib/mail";
 import { logger } from "../lib/logger";
-import { getAdminLoginEmailTemplate, getWelcomeEmailTemplate } from "../lib/email-templates";
+import { getWelcomeEmailTemplate } from "../lib/email-templates";
 
 const router = Router();
 
 /**
  * Clerk webhook endpoint.
  * Expects Clerk to send JSON payload with event type.
- * We handle 'session.created' to send admin login notification and user welcome email.
+ * We handle 'session.created' to send the user welcome email.
  */
 router.post("/clerk", async (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -38,33 +38,6 @@ router.post("/clerk", async (req: Request, res: Response, next: NextFunction) =>
     const sessionCreatedAt = session?.created_at ? new Date(session.created_at).getTime() : now;
     const isNewUser = (now - sessionCreatedAt) < 5 * 60 * 1000; // 5 minutes
     const loginType = isNewUser ? "New User" : "Returning User";
-
-    // Prepare admin email
-    const adminEmail = process.env.ADMIN_EMAIL;
-    if (!adminEmail) {
-      logger.warn("ADMIN_EMAIL not set; skipping admin login notification");
-    } else {
-      const adminTemplate = getAdminLoginEmailTemplate(
-        fullName,
-        new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
-        email,
-        userId ?? "N/A",
-        ip,
-        userAgent,
-        loginType
-      );
-      await mailService.sendTemplateEmail(adminEmail, adminTemplate);
-      logger.info({
-        userId,
-        email,
-        ip,
-        userAgent,
-        loginType,
-        timestamp: new Date().toISOString(),
-        event: 'admin_login_notification_sent',
-        success: true
-      }, "Admin login notification sent");
-    }
 
     // Send welcome email to the user (if we have an email)
     if (email) {

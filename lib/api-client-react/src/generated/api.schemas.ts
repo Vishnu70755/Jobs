@@ -408,75 +408,6 @@ export interface StatusBreakdown {
   percentage?: number;
 }
 
-export type UserProfileRole = typeof UserProfileRole[keyof typeof UserProfileRole];
-
-
-export const UserProfileRole = {
-  user: 'user',
-  admin: 'admin',
-} as const;
-
-export interface UserProfile {
-  id: number;
-  clerkId: string;
-  email: string;
-  /** @nullable */
-  name?: string | null;
-  /** @nullable */
-  title?: string | null;
-  /** @nullable */
-  location?: string | null;
-  /** @nullable */
-  phone?: string | null;
-  /** @nullable */
-  bio?: string | null;
-  /** @nullable */
-  dateOfBirth?: string | null;
-  /** @nullable */
-  gender?: string | null;
-  /** @nullable */
-  portfolio?: string | null;
-  skills?: string[];
-  /** @nullable */
-  experience?: string | null;
-  /** @nullable */
-  targetRole?: string | null;
-  /** @nullable */
-  linkedinUrl?: string | null;
-  /** @nullable */
-  githubUrl?: string | null;
-  role?: UserProfileRole;
-  createdAt: string;
-  updatedAt?: string;
-}
-
-export interface UserProfileUpdate {
-  /** @nullable */
-  name?: string | null;
-  /** @nullable */
-  title?: string | null;
-  /** @nullable */
-  location?: string | null;
-  /** @nullable */
-  phone?: string | null;
-  /** @nullable */
-  bio?: string | null;
-  /** @nullable */
-  dateOfBirth?: string | null;
-  /** @nullable */
-  gender?: string | null;
-  /** @nullable */
-  portfolio?: string | null;
-  skills?: string[];
-  /** @nullable */
-  experience?: string | null;
-  /** @nullable */
-  targetRole?: string | null;
-  /** @nullable */
-  linkedinUrl?: string | null;
-  /** @nullable */
-  githubUrl?: string | null;
-}
 
 export interface UserEducation {
   id: number;
@@ -704,34 +635,6 @@ export interface UserSocialLinkInput {
   url: string;
 }
 
-export interface AdminStats {
-  totalUsers?: number;
-  activeUsers?: number;
-  totalApplications?: number;
-  totalJobs?: number;
-  totalResumes?: number;
-  totalAtsReports?: number;
-  newUsersThisWeek?: number;
-  applicationsThisWeek?: number;
-}
-
-export interface AdminUser {
-  id?: number;
-  clerkId?: string;
-  email?: string;
-  /** @nullable */
-  name?: string | null;
-  role?: string;
-  applicationCount?: number;
-  resumeCount?: number;
-  createdAt?: string;
-}
-
-export interface AdminUserList {
-  users?: AdminUser[];
-  total?: number;
-  page?: number;
-}
 
 export type ListJobsParams = {
 search?: string;
@@ -804,10 +707,5 @@ export const GetApplicationTimelinePeriod = {
 
 export type ListNotificationsParams = {
 unreadOnly?: boolean;
-};
-
-export type ListAdminUsersParams = {
-search?: string;
-page?: number;
 };
 

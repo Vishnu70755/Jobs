@@ -27,10 +27,6 @@ const AtsAnalyzer = lazy(() => import("@/pages/ats"));
 const Analytics = lazy(() => import("@/pages/analytics"));
 const AiAssistant = lazy(() => import("@/pages/ai"));
 const Notifications = lazy(() => import("@/pages/notifications"));
-const Profile = lazy(() => import("@/pages/profile"));
-const Admin = lazy(() => import("@/pages/admin"));
-const Sources = lazy(() => import("@/pages/admin/sources"));
-const EmailLogs = lazy(() => import("@/pages/admin/emailLogs"));
 const AtsBuilder = lazy(() => import("@/pages/ats-builder"));
 
 const queryClient = new QueryClient();
@@ -87,15 +83,7 @@ function Home() {
           >
             Sign In
           </a>
-          <a
-            href="/admin-login"
-            className="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md border border-border text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Admin
-          </a>
         </div>
-
         <div className="text-center space-y-6 max-w-2xl px-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border text-xs text-muted-foreground mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
@@ -136,31 +124,6 @@ function Home() {
         </div>
       </div>
     </>
-  );
-}
-
-function AdminLoginPage() {
-  return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm space-y-4">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center gap-2 text-sm text-muted-foreground border border-border rounded-full px-3 py-1 mb-3">
-            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Admin Access
-          </div>
-          <h2 className="text-2xl font-bold">Admin Login</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Sign in with your admin-role account
-          </p>
-        </div>
-        <SignIn
-          routing="path"
-          path={`${basePath}/admin-login`}
-          signUpUrl={`${basePath}/sign-up`}
-          fallbackRedirectUrl="/admin"
-        />
-      </div>
-    </div>
   );
 }
 
@@ -217,7 +180,7 @@ function ClerkQueryClientCacheInvalidator() {
 // because the frontend (Vercel) and backend (Render) live on different
 // domains, so Clerk's session cookie set on the frontend domain never reaches
 // the backend on its own — without this, every authenticated API call
-// (including the admin import) fails with 401 Unauthorized.
+// fails with 401 Unauthorized.
 function AuthTokenBridge() {
   const { getToken } = useAuth();
 
@@ -247,7 +210,6 @@ function ClerkProviderWithRoutes() {
           <Route path="/" component={HomeRedirect} />
           <Route path="/sign-in/*?" component={SignInPage} />
           <Route path="/sign-up/*?" component={SignUpPage} />
-          <Route path="/admin-login/*?" component={AdminLoginPage} />
 
           <Route path="/dashboard"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Dashboard /></Suspense></ProtectedRoute></Route>
           <Route path="/jobs"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Jobs /></Suspense></ProtectedRoute></Route>
@@ -259,10 +221,6 @@ function ClerkProviderWithRoutes() {
           <Route path="/analytics"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Analytics /></Suspense></ProtectedRoute></Route>
           <Route path="/ai"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AiAssistant /></Suspense></ProtectedRoute></Route>
           <Route path="/notifications"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Notifications /></Suspense></ProtectedRoute></Route>
-          <Route path="/profile"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Profile /></Suspense></ProtectedRoute></Route>
-          <Route path="/admin"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Admin /></Suspense></ProtectedRoute></Route>
-          <Route path="/admin/sources"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Sources /></Suspense></ProtectedRoute></Route>
-          <Route path="/admin/email-logs"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><EmailLogs /></Suspense></ProtectedRoute></Route>
           <Route path="/ats-builder"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AtsBuilder /></Suspense></ProtectedRoute></Route>
 
           <Route component={NotFound} />

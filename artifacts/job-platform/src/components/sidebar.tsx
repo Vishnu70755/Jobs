@@ -1,7 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
 import { UserButton, useUser } from "@clerk/react";
-import { useGetMyProfile } from "@workspace/api-client-react";
 import { useTheme } from "@/components/theme-provider";
 import {
   LayoutDashboard,
@@ -30,40 +29,7 @@ const navItems = [
   { href: "/analytics",     label: "Analytics",     icon: BarChart3 },
   { href: "/ai",            label: "AI Assistant",  icon: MessageSquare },
   { href: "/notifications", label: "Notifications", icon: Bell },
-  { href: "/admin",         label: "Admin",         icon: ShieldAlert },
-  { href: "/admin/email-logs", label: "Email Logs", icon: FileText },
 ];
-
-function ProfileCompletionRing({ pct }: { pct: number }) {
-  const r = 18;
-  const circ = 2 * Math.PI * r;
-  const offset = circ - (pct / 100) * circ;
-  const color = pct >= 100 ? "#10b981" : pct >= 50 ? "#f59e0b" : "#ef4444";
-  return (
-    <svg
-      width="44"
-      height="44"
-      viewBox="0 0 44 44"
-      className="absolute -inset-1.5 pointer-events-none"
-      style={{ zIndex: 1 }}
-    >
-      <circle cx="22" cy="22" r={r} fill="none" stroke="hsl(var(--border))" strokeWidth="2.5" />
-      <circle
-        cx="22"
-        cy="22"
-        r={r}
-        fill="none"
-        stroke={color}
-        strokeWidth="2.5"
-        strokeDasharray={circ}
-        strokeDashoffset={offset}
-        strokeLinecap="round"
-        transform="rotate(-90 22 22)"
-        style={{ transition: "stroke-dashoffset 0.5s ease" }}
-      />
-    </svg>
-  );
-}
 
 interface SidebarProps {
   onClose?: () => void;
@@ -73,41 +39,6 @@ export function Sidebar({ onClose }: SidebarProps) {
   const [location] = useLocation();
   const { user } = useUser();
   const { theme, setTheme } = useTheme();
-  const { data: profile } = useGetMyProfile();
-
-
-const userEmail = user?.primaryEmailAddress?.emailAddress;
-
-  // Profile completion — includes new extended fields
-  const fields = [
-    profile?.name || user?.fullName,
-    userEmail,
-    user?.imageUrl,
-    profile?.title,
-    profile?.location,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (profile as any)?.phone,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (profile as any)?.bio,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (profile as any)?.dateOfBirth,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (profile as any)?.gender,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (profile as any)?.portfolio,
-    profile?.experience,
-    profile?.targetRole,
-    profile?.linkedinUrl,
-    profile?.githubUrl,
-    (profile?.skills as string[] | undefined)?.length,
-  ];
-  const filled = fields.filter(Boolean).length;
-  const completionPct = Math.round((filled / fields.length) * 100);
-
-  const ringColor =
-    completionPct >= 100 ? "#10b981" :
-    completionPct >= 50  ? "#f59e0b" : "#ef4444";
-
   function handleNavClick() {
     onClose?.();
   }
@@ -163,39 +94,9 @@ const userEmail = user?.primaryEmailAddress?.emailAddress;
         })}
       </nav>
 
-      {/* Bottom: user + completion */}
-      <div className="p-4 border-t border-border space-y-3">
-        <Link href="/profile" onClick={handleNavClick}>
-          <div className="flex items-center gap-3 group cursor-pointer">
-            {/* Avatar with completion ring */}
-            <div className="relative w-9 h-9 flex-shrink-0">
-              <UserButton
-                appearance={{ elements: { userButtonAvatarBox: "w-9 h-9" } }}
-              />
-              <ProfileCompletionRing pct={completionPct} />
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate text-foreground group-hover:text-primary transition-colors">
-                {user?.fullName || "Your Profile"}
-              </p>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <div className="flex-1 h-1 rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{ width: `${completionPct}%`, backgroundColor: ringColor }}
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground flex-shrink-0">{completionPct}%</span>
-              </div>
-            </div>
-          </div>
-        </Link>
-
-        <p className="text-xs text-center text-muted-foreground/50">
-          All rights reserved © Vishnu
-        </p>
-      </div>
+      <p className="text-xs text-center text-muted-foreground/50 mt-auto">
+        All rights reserved © Vishnu
+      </p>
     </aside>
   );
 }

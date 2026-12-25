@@ -11,20 +11,7 @@ import {
   getInterviewCancelledEmailTemplate,
   getApplicationConfirmationEmailTemplate,
   getATSAnalysisEmailTemplate,
-  getPasswordResetEmailTemplate,
-  getAdminNewUserEmailTemplate,
-  getAdminLoginEmailTemplate,
-  getAdminUserLoginEmailTemplate,
-  getImportStartedEmailTemplate,
-  getImportCompletedEmailTemplate,
-  getImportFailedEmailTemplate,
-  getSourceAddedEmailTemplate,
-  getSourceUpdatedEmailTemplate,
-  getSourceDisabledEmailTemplate,
-  getSourceEnabledEmailTemplate,
-  getSourceDeletedEmailTemplate,
-  getDailySummaryEmailTemplate,
-  getSystemErrorEmailTemplate
+  getPasswordResetEmailTemplate
 } from "./email-templates";
 
 /**

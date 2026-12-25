@@ -40,9 +40,6 @@ tags:
     description: User job preferences
   - name: user-social-links
     description: User social links
-  - name: admin
-    description: Admin operations
-
 paths:
   /healthz:
     get:
@@ -637,39 +634,6 @@ paths:
         "200":
           description: Done
 
-  # ─── USER PROFILE ────────────────────────────────────────────────────────────
-
-  /users/me:
-    get:
-      operationId: getMyProfile
-      tags: [users]
-      summary: Get current user profile
-      responses:
-        "200":
-          description: User profile
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserProfile"
-
-    patch:
-      operationId: updateMyProfile
-      tags: [users]
-      summary: Update user profile
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/UserProfileUpdate"
-      responses:
-        "200":
-          description: Updated profile
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/UserProfile"
-
   # ─── USER EDUCATION ────────────────────────────────────────────────────────────
 
   /user-education:
@@ -1242,78 +1206,6 @@ paths:
         "204":
           description: Deleted
 
-  # ─── ADMIN ──────────────────────────────────────────────────────────────────
-
-  /admin/stats:
-    get:
-      operationId: getAdminStats
-      tags: [admin]
-      summary: Get platform-wide admin statistics
-      responses:
-        "200":
-          description: Admin stats
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminStats"
-
-  /admin/users:
-    get:
-      operationId: listAdminUsers
-      tags: [admin]
-      summary: List all users (admin)
-      parameters:
-        - name: search
-          in: query
-          schema: { type: string }
-        - name: page
-          in: query
-          schema: { type: integer }
-      responses:
-        "200":
-          description: Users
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/AdminUserList"
-
-  /admin/users/{id}/suspend:
-    patch:
-      operationId: suspendUser
-      tags: [admin]
-      summary: Suspend a user
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema: { type: string }
-      responses:
-        "200":
-          description: Suspended
-
-  /admin/jobs:
-    post:
-      operationId: createAdminJob
-      tags: [admin]
-      summary: Create a new job (admin only)
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/JobInput"
-      responses:
-        "201":
-          description: Job created
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Job"
-        "400":
-          description: Invalid input
-        "500":
-          description: Internal server error
-
 components:
   schemas:
     HealthStatus:
@@ -1789,85 +1681,6 @@ components:
         percentage:
           type: number
 
-    # ─── USER ────────────────────────────────────────────────────────────────
-    UserProfile:
-      type: object
-      required: [id, clerkId, email, createdAt]
-      properties:
-        id:
-          type: integer
-        clerkId:
-          type: string
-        email:
-          type: string
-        name:
-          type: ["string", "null"]
-        title:
-          type: ["string", "null"]
-        location:
-          type: ["string", "null"]
-        phone:
-          type: ["string", "null"]
-        bio:
-          type: ["string", "null"]
-        dateOfBirth:
-          type: ["string", "null"]
-        gender:
-          type: ["string", "null"]
-        portfolio:
-          type: ["string", "null"]
-        skills:
-          type: array
-          items:
-            type: string
-        experience:
-          type: ["string", "null"]
-        targetRole:
-          type: ["string", "null"]
-        linkedinUrl:
-          type: ["string", "null"]
-        githubUrl:
-          type: ["string", "null"]
-        role:
-          type: string
-          enum: [user, admin]
-        createdAt:
-          type: string
-        updatedAt:
-          type: string
-
-    UserProfileUpdate:
-      type: object
-      properties:
-        name:
-          type: ["string", "null"]
-        title:
-          type: ["string", "null"]
-        location:
-          type: ["string", "null"]
-        phone:
-          type: ["string", "null"]
-        bio:
-          type: ["string", "null"]
-        dateOfBirth:
-          type: ["string", "null"]
-        gender:
-          type: ["string", "null"]
-        portfolio:
-          type: ["string", "null"]
-        skills:
-          type: array
-          items:
-            type: string
-        experience:
-          type: ["string", "null"]
-        targetRole:
-          type: ["string", "null"]
-        linkedinUrl:
-          type: ["string", "null"]
-        githubUrl:
-          type: ["string", "null"]
-
     # ─── USER EDUCATION ──────────────────────────────────────────────────────────
 
     UserEducation:
@@ -2238,55 +2051,3 @@ components:
           type: string
         url:
           type: string
-    # ─── ADMIN ───────────────────────────────────────────────────────────────
-    AdminStats:
-      type: object
-      properties:
-        totalUsers:
-          type: integer
-        activeUsers:
-          type: integer
-        totalApplications:
-          type: integer
-        totalJobs:
-          type: integer
-        totalResumes:
-          type: integer
-        totalAtsReports:
-          type: integer
-        newUsersThisWeek:
-          type: integer
-        applicationsThisWeek:
-          type: integer
-
-    AdminUser:
-      type: object
-      properties:
-        id:
-          type: integer
-        clerkId:
-          type: string
-        email:
-          type: string
-        name:
-          type: ["string", "null"]
-        role:
-          type: string
-        applicationCount:
-          type: integer
-        resumeCount:
-          type: integer
-        createdAt:
-          type: string
-
-    AdminUserList:
-      type: object
-      properties:
-        users:
-          type: array
-          items:
-            $ref: "#/components/schemas/AdminUser"
-        total:
-          type: integer
-        page:
-          type: integer

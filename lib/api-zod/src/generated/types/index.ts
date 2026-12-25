@@ -6,9 +6,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export * from './adminStats';
-export * from './adminUser';
-export * from './adminUserList';
 export * from './aiMessage';
 export * from './aiMessageInput';
 export * from './aiMessageInputMode';
@@ -38,7 +35,6 @@ export * from './jobListResponse';
 export * from './jobStats';
 export * from './jobStatsSourcesItem';
 export * from './jobWorkMode';
-export * from './listAdminUsersParams';
 export * from './listApplicationsParams';
 export * from './listJobsParams';
 export * from './listJobsPostedWithin';
@@ -62,9 +58,6 @@ export * from './userExperience';
 export * from './userExperienceInput';
 export * from './userJobPreferences';
 export * from './userJobPreferencesInput';
-export * from './userProfile';
-export * from './userProfileRole';
-export * from './userProfileUpdate';
 export * from './userProject';
 export * from './userProjectInput';
 export * from './userSkill';
