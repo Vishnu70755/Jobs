@@ -61,7 +61,7 @@ if (!clerkPubKey) {
 
 function SignInPage() {
   return (
-    <div className="relative min-h-[100dvh] items-center justify-center bg-background px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center relative bg-background px-4">
       <Link
         href="/admin"
         className="absolute top-6 right-6 z-50 flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-muted-foreground shadow-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
@@ -76,7 +76,7 @@ function SignInPage() {
 
 function SignUpPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
+    <div className="flex min-h-[100dvh] items-center justify-center relative bg-background px-4">
       <SignUp routing="path" path={`${basePath}/sign-up`} signInUrl={`${basePath}/sign-in`} />
     </div>
   );
@@ -92,6 +92,13 @@ function Home() {
 
       <div className="relative min-h-screen w-full flex items-center justify-center bg-background text-foreground">
         <div className="absolute top-5 right-6 flex items-center gap-3">
+          <Link
+            href="/admin"
+            className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-muted-foreground shadow-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+          >
+            <Shield className="w-4 h-4" />
+            Admin
+          </Link>
           <a
             href="/sign-in"
             className="text-sm text-muted-foreground hover:text-foreground hover:text-foreground transition-colors"

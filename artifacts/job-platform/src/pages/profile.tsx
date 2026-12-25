@@ -11,13 +11,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
-  User,
   Briefcase,
   MapPin,
   Phone,
@@ -241,7 +241,12 @@ export default function Profile() {
       <Card className="overflow-hidden">
         <CardHeader className="flex flex-row items-center gap-4 p-6">
           <div className="w-20 h-20 rounded-2xl bg-primary/10 flex items-center justify-center text-primary overflow-hidden border border-primary/20">
-            <User className="w-10 h-10" />
+            <Avatar className="h-full w-full">
+              <AvatarImage clerkAvatarUrl={user?.imageUrl ?? null} />
+              <AvatarFallback>
+                {(profile.name ?? "U").charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
           </div>
           <div className="flex-1">
             <h2 className="text-xl font-bold">{profile.name || "No name set"}</h2>

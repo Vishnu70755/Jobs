@@ -1,8 +1,33 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { UserButton, useUser } from "@clerk/react";
+import { useUser, useClerk } from "@clerk/react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/components/theme-provider";
 import { customFetch } from "@workspace/api-client-react";
+import { toast } from "@/hooks/use-toast";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   LayoutDashboard,
   Briefcase,
@@ -22,6 +47,7 @@ import {
   Users,
   Activity,
   Settings,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -55,10 +81,14 @@ interface SidebarProps {
 }
 
 export function Sidebar({ onClose }: SidebarProps) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { user } = useUser();
+  const clerk = useClerk();
+  const queryClient = useQueryClient();
   const { theme, setTheme } = useTheme();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -98,6 +128,102 @@ export function Sidebar({ onClose }: SidebarProps) {
           );
         })}
       </nav>
+    </>
+  ) : null;
+
+  // Real Clerk sign-out with confirmation, state cleanup and redirect.
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await clerk.signOut();
+      // Purge authenticated application state so nothing stale survives.
+      queryClient.clear();
+      setLocation("/sign-in");
+    } catch (err) {
+      toast({
+        title: "Sign out failed",
+        description: err instanceof Error ? err.message : "Try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setSigningOut(false);
+      setSignOutOpen(false);
+    }
+  }
+
+  const primaryEmail = user?.emailAddresses.find(
+    (e) => e.id === user.primaryEmailAddressId,
+  )?.emailAddress ?? user?.emailAddresses[0]?.emailAddress ?? "";
+  const displayName = user?.fullName ?? primaryEmail?.split("@")[0] ?? "User";
+  const avatarUrl = user?.imageUrl;
+
+  const accountSection = user ? (
+    <>
+      {/* Account header — avatar, name, email, always visible */}
+      <div className="px-4 py-4">
+        <div className="flex items-center gap-3">
+          <Avatar className="h-10 w-10">
+            <AvatarImage clerkAvatarUrl={avatarUrl} />
+            <AvatarFallback>
+              {displayName.charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium text-foreground truncate">{displayName}</p>
+            <p className="text-xs text-muted-foreground truncate">{primaryEmail}</p>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="ml-auto p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors" aria-label="Account menu">
+                <Settings className="w-5 h-5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuItem asChild>
+                <Link href="/profile" onClick={handleNavClick}>
+                  <User className="w-4 h-4 mr-2" /> My Profile
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/profile" onClick={handleNavClick}>
+                  <Settings className="w-4 h-4 mr-2" /> Account Settings
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/admin/security" onClick={handleNavClick}>
+                  <Shield className="w-4 h-4 mr-2" /> Security
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setSignOutOpen(true)} disabled={signingOut}>
+                <LogOut className="w-4 h-4 mr-2" /> Sign Out
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+
+      {/* Sign out confirmation dialog */}
+      <AlertDialog open={signOutOpen} onOpenChange={setSignOutOpen}>
+        <AlertDialogOverlay />
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out?</AlertDialogTitle>
+            <AlertDialogDescription>
+              You will be signed out of JobQuest and redirected to the sign-in page.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setSignOutOpen(false)} disabled={signingOut}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={handleSignOut} disabled={signingOut}>
+              {signingOut ? "Signing out…" : "Sign out"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   ) : null;
 
@@ -149,7 +275,9 @@ export function Sidebar({ onClose }: SidebarProps) {
         {adminSection}
       </nav>
 
-      <p className="text-xs text-center text-muted-foreground/50 mt-auto">
+      {accountSection}
+
+      <p className="text-xs text-center text-muted-foreground/50 mt-auto px-4">
         All rights reserved © Vishnu
       </p>
     </aside>
