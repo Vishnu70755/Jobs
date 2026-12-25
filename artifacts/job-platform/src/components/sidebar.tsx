@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { UserButton, useUser } from "@clerk/react";
 import { useTheme } from "@/components/theme-provider";
+import { customFetch } from "@workspace/api-client-react";
 import {
   LayoutDashboard,
   Briefcase,
@@ -60,10 +61,8 @@ export function Sidebar({ onClose }: SidebarProps) {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/admin/permissions")
-      .then((r) => {
-        if (!cancelled) setIsAdmin(r.ok);
-      })
+    customFetch<{ permissions: string[] }>("/api/admin/permissions")
+      .then(() => { if (!cancelled) setIsAdmin(true); })
       .catch(() => { if (!cancelled) setIsAdmin(false); });
     return () => { cancelled = true; };
   }, []);
