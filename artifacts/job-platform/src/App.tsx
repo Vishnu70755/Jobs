@@ -4,8 +4,8 @@ import React from "react";
 import { useEffect, useRef } from "react";
 import { lazy, Suspense } from "react";
 import { ClerkProvider, SignIn, SignUp, Show, useClerk } from "@clerk/react";
-import { publishableKeyFromHost }  from "@clerk/shared/keys";
-import { Switch, Route, useLocation, Router as WouterRouter, Redirect }  from "wouter";
+import { Shield } from "lucide-react";
+import { Switch, Route, useLocation, Router as WouterRouter, Redirect, Link }  from "wouter";
 import { QueryClient, QueryClientProvider, useQueryClient }  from "@tanstack/react-query";
 import { ThemeProvider }  from "./components/theme-provider";
 import { setBaseUrl } from "@workspace/api-client-react";
@@ -28,6 +28,7 @@ const Analytics = lazy(() => import("@/pages/analytics"));
 const AiAssistant = lazy(() => import("@/pages/ai"));
 const Notifications = lazy(() => import("@/pages/notifications"));
 const AtsBuilder = lazy(() => import("@/pages/ats-builder"));
+const Profile = lazy(() => import("@/pages/profile"));
 
 // Admin pages (lazy loaded)
 const AdminDashboard = lazy(() => import("@/pages/admin/admin-dashboard"));
@@ -42,10 +43,7 @@ const AdminSettings = lazy(() => import("@/pages/admin/admin-settings"));
 
 const queryClient = new QueryClient();
 
-const clerkPubKey = publishableKeyFromHost(
-  window.location.hostname,
-  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
-);
+const clerkPubKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -63,7 +61,14 @@ if (!clerkPubKey) {
 
 function SignInPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background px-4">
+    <div className="relative min-h-[100dvh] items-center justify-center bg-background px-4">
+      <Link
+        href="/admin"
+        className="absolute top-6 right-6 z-50 flex items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium text-muted-foreground shadow-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 transition-colors"
+      >
+        <Shield className="w-4 h-4" />
+        Admin
+      </Link>
       <SignIn routing="path" path={`${basePath}/sign-in`} signUpUrl={`${basePath}/sign-up`} />
     </div>
   );
@@ -230,6 +235,7 @@ function ClerkProviderWithRoutes() {
           <Route path="/analytics"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Analytics /></Suspense></ProtectedRoute></Route>
           <Route path="/ai"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AiAssistant /></Suspense></ProtectedRoute></Route>
           <Route path="/notifications"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Notifications /></Suspense></ProtectedRoute></Route>
+          <Route path="/profile"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Profile /></Suspense></ProtectedRoute></Route>
           <Route path="/ats-builder"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AtsBuilder /></Suspense></ProtectedRoute></Route>
 
           {/* Admin routes — server enforces permissions; frontend hides entry from non-admins */}

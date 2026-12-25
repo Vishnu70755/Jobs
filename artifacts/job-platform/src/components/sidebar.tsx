@@ -35,6 +35,7 @@ const navItems = [
   { href: "/analytics",     label: "Analytics",     icon: BarChart3 },
   { href: "/ai",            label: "AI Assistant",  icon: MessageSquare },
   { href: "/notifications", label: "Notifications", icon: Bell },
+  { href: "/profile", label: "Profile", icon: User },
 ];
 
 const adminNavItems = [

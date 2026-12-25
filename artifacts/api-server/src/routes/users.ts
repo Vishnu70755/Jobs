@@ -230,6 +230,108 @@ router.post("/change-password", resolveUser, async (req, res) => {
   }
 });
 
+// GET /users/me — authenticated user's profile (basic personal info)
+router.get("/me", resolveUser, async (req, res) => {
+  try {
+    const user = (req as any).dbUser;
+    res.json({
+      id: user.id,
+      clerkId: user.clerkId,
+      email: user.email,
+      name: user.name,
+      title: user.title ?? null,
+      location: user.location ?? null,
+      phone: user.phone ?? null,
+      bio: user.bio ?? null,
+      dateOfBirth: user.dateOfBirth ?? null,
+      gender: user.gender ?? null,
+      portfolio: user.portfolio ?? null,
+      linkedinUrl: user.linkedinUrl ?? null,
+      githubUrl: user.githubUrl ?? null,
+      skills: user.skills ?? [],
+      experience: user.experience ?? null,
+      targetRole: user.targetRole ?? null,
+      emailVerified: user.emailVerified,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// PATCH /users/me — update authenticated user's basic personal info
+// Only whitelisted profile fields may be changed; identity (clerkId/email)
+// is managed via Clerk and cannot be overwritten here.
+router.patch("/me", resolveUser, async (req, res) => {
+  try {
+    const user = (req as any).dbUser;
+    const {
+      title,
+      location,
+      phone,
+      bio,
+      dateOfBirth,
+      gender,
+      portfolio,
+      linkedinUrl,
+      githubUrl,
+      skills,
+      experience,
+      targetRole,
+    } = req.body;
+
+    const [updated] = await db
+      .update(usersTable)
+      .set({
+        ...(title !== undefined && { title }),
+        ...(location !== undefined && { location }),
+        ...(phone !== undefined && { phone }),
+        ...(bio !== undefined && { bio }),
+        ...(dateOfBirth !== undefined && { dateOfBirth }),
+        ...(gender !== undefined && { gender }),
+        ...(portfolio !== undefined && { portfolio }),
+        ...(linkedinUrl !== undefined && { linkedinUrl }),
+        ...(githubUrl !== undefined && { githubUrl }),
+        ...(skills !== undefined && { skills }),
+        ...(experience !== undefined && { experience }),
+        ...(targetRole !== undefined && { targetRole }),
+        updatedAt: new Date(),
+      })
+      .where(eq(usersTable.id, user.id))
+      .returning();
+
+    if (!updated) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.json({
+      id: updated.id,
+      clerkId: updated.clerkId,
+      email: updated.email,
+      name: updated.name,
+      title: updated.title ?? null,
+      location: updated.location ?? null,
+      phone: updated.phone ?? null,
+      bio: updated.bio ?? null,
+      dateOfBirth: updated.dateOfBirth ?? null,
+      gender: updated.gender ?? null,
+      portfolio: updated.portfolio ?? null,
+      linkedinUrl: updated.linkedinUrl ?? null,
+      githubUrl: updated.githubUrl ?? null,
+      skills: updated.skills ?? [],
+      experience: updated.experience ?? null,
+      targetRole: updated.targetRole ?? null,
+      emailVerified: updated.emailVerified,
+      updatedAt: updated.updatedAt,
+    });
+  } catch (err) {
+    req.log.error(err);
+    return res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 // Track user logins for security notifications
 // This would typically be called from your authentication middleware
 // For now, we'll add a placeholder endpoint that could be called after login

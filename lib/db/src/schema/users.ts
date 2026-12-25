@@ -7,6 +7,19 @@ export const usersTable = pgTable("users", {
   clerkId: text("clerk_id").notNull().unique(),
   email: text("email").notNull().unique(),
   name: text("name"),
+  // Basic personal information (profile section A)
+  title: text("title"),                    // professional headline
+  location: text("location"),              // free-form location
+  phone: text("phone"),
+  bio: text("bio"),
+  dateOfBirth: text("date_of_birth"),
+  gender: text("gender"),
+  portfolio: text("portfolio"),            // portfolio / personal website URL
+  linkedinUrl: text("linkedin_url"),
+  githubUrl: text("github_url"),
+  skills: text("skills").array().default([]),
+  experience: text("experience"),          // total experience summary
+  targetRole: text("target_role"),         // preferred job role
   emailVerified: boolean("email_verified").notNull().default(false),
   emailVerificationToken: text("email_verification_token"),
   emailVerificationExpires: timestamp("email_verification_expires"),
