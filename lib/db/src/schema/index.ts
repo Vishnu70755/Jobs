@@ -1,4 +1,5 @@
 export * from "./users.ts";
+export * from "./admin.ts";
 export * from "./jobs.ts";
 export * from "./savedJobs.ts";
 export * from "./applications.ts";

@@ -29,6 +29,17 @@ const AiAssistant = lazy(() => import("@/pages/ai"));
 const Notifications = lazy(() => import("@/pages/notifications"));
 const AtsBuilder = lazy(() => import("@/pages/ats-builder"));
 
+// Admin pages (lazy loaded)
+const AdminDashboard = lazy(() => import("@/pages/admin/admin-dashboard"));
+const AdminUsers = lazy(() => import("@/pages/admin/admin-users"));
+const AdminActivity = lazy(() => import("@/pages/admin/admin-activity"));
+const AdminTempAdmins = lazy(() => import("@/pages/admin/admin-temp-admins"));
+const AdminAudit = lazy(() => import("@/pages/admin/admin-audit"));
+const AdminSecurity = lazy(() => import("@/pages/admin/admin-security"));
+const AdminReports = lazy(() => import("@/pages/admin/admin-reports"));
+const AdminSystemHealth = lazy(() => import("@/pages/admin/admin-system-health"));
+const AdminSettings = lazy(() => import("@/pages/admin/admin-settings"));
+
 const queryClient = new QueryClient();
 
 const clerkPubKey = publishableKeyFromHost(
@@ -222,6 +233,17 @@ function ClerkProviderWithRoutes() {
           <Route path="/ai"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AiAssistant /></Suspense></ProtectedRoute></Route>
           <Route path="/notifications"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><Notifications /></Suspense></ProtectedRoute></Route>
           <Route path="/ats-builder"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AtsBuilder /></Suspense></ProtectedRoute></Route>
+
+          {/* Admin routes — server enforces permissions; frontend hides entry from non-admins */}
+          <Route path="/admin"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminDashboard /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/users"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminUsers /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/activity"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminActivity /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/admins"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminTempAdmins /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/audit-logs"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminAudit /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/security"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminSecurity /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/reports"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminReports /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/system-health"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminSystemHealth /></Suspense></ProtectedRoute></Route>
+          <Route path="/admin/settings"><ProtectedRoute><Suspense fallback={<div>Loading...</div>}><AdminSettings /></Suspense></ProtectedRoute></Route>
 
           <Route component={NotFound} />
         </Switch>

@@ -40,6 +40,8 @@ tags:
     description: User job preferences
   - name: user-social-links
     description: User social links
+  - name: admin
+    description: Admin operations (Main Admin and temporary admins)
 paths:
   /healthz:
     get:
@@ -1206,6 +1208,419 @@ paths:
         "204":
           description: Deleted
 
+  # ─── ADMIN ───────────────────────────────────────────────────────────────────
+
+  /admin/dashboard/stats:
+    get:
+      operationId: getAdminDashboardStats
+      tags: [admin]
+      summary: Dashboard statistics for admins
+      security: []
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+        "403":
+          description: Forbidden
+
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List users with optional search and status filter
+      security: []
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string, enum: [active, suspended] }
+        - name: sortBy
+          in: query
+          schema: { type: string }
+        - name: sortDir
+          in: query
+          schema: { type: string, enum: [asc, desc] }
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserListResponse"
+        "403":
+          description: Forbidden
+
+  /admin/users/{clerkId}:
+    get:
+      operationId: getAdminUser
+      tags: [admin]
+      summary: Get a single user by Clerk ID
+      security: []
+      parameters:
+        - name: clerkId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+
+    patch:
+      operationId: suspendAdminUser
+      tags: [admin]
+      summary: Suspend a user
+      security: []
+      parameters:
+        - name: clerkId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuspendUserInput"
+      responses:
+        "200":
+          description: Suspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+
+  /admin/users/{clerkId}/activate:
+    patch:
+      operationId: activateAdminUser
+      tags: [admin]
+      summary: Reactivate (unsuspend) a user
+      security: []
+      parameters:
+        - name: clerkId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Activated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+
+  /admin/users/{clerkId}/delete:
+    delete:
+      operationId: deleteAdminUser
+      tags: [admin]
+      summary: Delete a user (requires confirm)
+      security: []
+      parameters:
+        - name: clerkId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteUserInput"
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+
+  /admin/activity:
+    get:
+      operationId: listUserActivity
+      tags: [admin]
+      summary: List user activity logs
+      security: []
+      parameters:
+        - name: userId
+          in: query
+          schema: { type: string }
+        - name: eventType
+          in: query
+          schema: { type: string }
+        - name: feature
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Activity logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminActivityListResponse"
+        "403":
+          description: Forbidden
+
+  /admin/activity/export:
+    get:
+      operationId: exportUserActivity
+      tags: [admin]
+      summary: Export user activity logs as CSV
+      security: []
+      responses:
+        "200":
+          description: CSV export
+          content:
+            text/csv:
+              schema:
+                type: string
+        "403":
+          description: Forbidden
+
+  /admin/admins:
+    get:
+      operationId: listTempAdmins
+      tags: [admin]
+      summary: List temporary admin assignments (Main Admin only)
+      security: []
+      responses:
+        "200":
+          description: Admin assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminAssignment"
+        "403":
+          description: Forbidden
+
+    post:
+      operationId: createTempAdmin
+      tags: [admin]
+      summary: Assign temporary admin (Main Admin only)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminAssignmentInput"
+      responses:
+        "201":
+          description: Assigned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAssignment"
+        "403":
+          description: Forbidden
+        "409":
+          description: Conflict
+
+  /admin/admins/{clerkId}:
+    patch:
+      operationId: updateTempAdmin
+      tags: [admin]
+      summary: Update temporary admin assignment (Main Admin only)
+      security: []
+      parameters:
+        - name: clerkId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminAssignmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAssignment"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+
+    delete:
+      operationId: revokeTempAdmin
+      tags: [admin]
+      summary: Revoke temporary admin (Main Admin only)
+      security: []
+      parameters:
+        - name: clerkId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Revoked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAssignment"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+
+  /admin/audit-logs:
+    get:
+      operationId: listAdminAuditLogs
+      tags: [admin]
+      summary: List administrative audit logs
+      security: []
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer }
+        - name: limit
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Audit logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminAuditListResponse"
+        "403":
+          description: Forbidden
+
+  /admin/notifications:
+    get:
+      operationId: listAdminNotifications
+      tags: [admin]
+      summary: List admin notifications
+      security: []
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminNotification"
+        "403":
+          description: Forbidden
+
+    post:
+      operationId: createAdminNotification
+      tags: [admin]
+      summary: Create an admin notification (Main Admin only)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminNotificationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminNotification"
+        "403":
+          description: Forbidden
+
+  /admin/notifications/{id}/read:
+    patch:
+      operationId: markAdminNotificationRead
+      tags: [admin]
+      summary: Mark an admin notification as read
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Marked read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminNotification"
+        "403":
+          description: Forbidden
+        "404":
+          description: Not found
+
+  /admin/system/health:
+    get:
+      operationId: getSystemHealth
+      tags: [admin]
+      summary: System health check (Main Admin only)
+      security: []
+      responses:
+        "200":
+          description: System health
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemHealth"
+        "403":
+          description: Forbidden
+
+  /admin/permissions:
+    get:
+      operationId: listPermissions
+      tags: [admin]
+      summary: List all available permissions (Main Admin only)
+      security: []
+      responses:
+        "200":
+          description: Permissions list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PermissionList"
+        "403":
+          description: Forbidden
+
 components:
   schemas:
     HealthStatus:
@@ -2051,3 +2466,265 @@ components:
           type: string
         url:
           type: string
+
+    # ─── ADMIN ─────────────────────────────────────────────────────────────────
+
+    AdminStats:
+      type: object
+      required: [users, applications, timestamp]
+      properties:
+        users:
+          type: object
+          required: [total, active, suspended, newToday, newThisWeek, newThisMonth, uniqueLogins, totalLoginSessions]
+          properties:
+            total:
+              type: integer
+            active:
+              type: integer
+            suspended:
+              type: integer
+            newToday:
+              type: integer
+            newThisWeek:
+              type: integer
+            newThisMonth:
+              type: integer
+            uniqueLogins:
+              type: integer
+            totalLoginSessions:
+              type: integer
+        applications:
+          type: object
+          required: [total]
+          properties:
+            total:
+              type: integer
+        timestamp:
+          type: string
+
+    AdminUser:
+      type: object
+      required: [clerkId, email, name, isSuspended, createdAt]
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: string
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        isSuspended:
+          type: boolean
+        suspensionReason:
+          type: ["string", "null"]
+        emailVerified:
+          type: boolean
+        createdAt:
+          type: string
+        lastLoginAt:
+          type: ["string", "null"]
+
+    AdminUserListResponse:
+      type: object
+      required: [users, total, page, limit, totalPages]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminUser"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    SuspendUserInput:
+      type: object
+      properties:
+        reason:
+          type: string
+
+    DeleteUserInput:
+      type: object
+      required: [confirm]
+      properties:
+        confirm:
+          type: boolean
+
+    AdminActivityLog:
+      type: object
+      required: [id, userId, eventType, feature, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        eventType:
+          type: string
+        feature:
+          type: string
+        resourceId:
+          type: ["string", "null"]
+        sessionId:
+          type: ["string", "null"]
+        metadata:
+          type: string
+        createdAt:
+          type: string
+
+    AdminActivityListResponse:
+      type: object
+      required: [activities, page, limit]
+      properties:
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminActivityLog"
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    AdminAssignment:
+      type: object
+      required: [id, clerkId, grantedBy, permissions, isActive, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        clerkId:
+          type: string
+        grantedBy:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    AdminAssignmentInput:
+      type: object
+      required: [clerkId]
+      properties:
+        clerkId:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: ["string", "null"]
+
+    AdminAssignmentUpdate:
+      type: object
+      properties:
+        permissions:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
+        expiresAt:
+          type: ["string", "null"]
+
+    AdminAuditLog:
+      type: object
+      required: [id, actorId, actorRole, action, success, createdAt]
+      properties:
+        id:
+          type: integer
+        actorId:
+          type: string
+        actorRole:
+          type: string
+        action:
+          type: string
+        targetResource:
+          type: ["string", "null"]
+        targetId:
+          type: ["string", "null"]
+        success:
+          type: boolean
+        metadata:
+          type: string
+        createdAt:
+          type: string
+
+    AdminAuditListResponse:
+      type: object
+      required: [logs, total, page, limit]
+      properties:
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/AdminAuditLog"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    AdminNotification:
+      type: object
+      required: [id, type, title, message, isRead, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        relatedId:
+          type: ["string", "null"]
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+
+    AdminNotificationInput:
+      type: object
+      required: [type, title, message]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        message:
+          type: string
+        relatedId:
+          type: ["string", "null"]
+
+    SystemHealth:
+      type: object
+      required: [database, server, timestamp, mainAdminConfigured]
+      properties:
+        database:
+          type: string
+        server:
+          type: string
+        timestamp:
+          type: string
+        mainAdminConfigured:
+          type: boolean
+
+    PermissionList:
+      type: object
+      required: [permissions]
+      properties:
+        permissions:
+          type: array
+          items:
+            type: string

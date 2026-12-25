@@ -2,8 +2,18 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import { clerkMiddleware } from "@clerk/express";
+import { config as dotenvConfig } from "dotenv";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import router from "./routes";
 import { logger } from "./lib/logger";
+
+// Load the consolidated repo root .env (server-side only) before the app
+// initializes, so MAIN_ADMIN_CLERK_ID (and any other server secrets) are
+// available to middleware and route handlers. This file is never read by the frontend.
+dotenvConfig({
+  path: join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".env"),
+});
 
 const app: Express = express();
 

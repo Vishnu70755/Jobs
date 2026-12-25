@@ -842,8 +842,6 @@ export const MarkNotificationReadResponse = zod.object({
 export const MarkAllNotificationsReadResponse = zod.unknown()
 
 
-
-
 /**
  * @summary List user education records
  */
@@ -1603,3 +1601,358 @@ export const DeleteUserSocialLinkParams = zod.object({
 })
 
 export const DeleteUserSocialLinkResponse = zod.void()
+
+
+/**
+ * @summary Dashboard statistics for admins
+ */
+export const GetAdminDashboardStatsResponse = zod.object({
+  "users": zod.object({
+  "total": zod.number(),
+  "active": zod.number(),
+  "suspended": zod.number(),
+  "newToday": zod.number(),
+  "newThisWeek": zod.number(),
+  "newThisMonth": zod.number(),
+  "uniqueLogins": zod.number(),
+  "totalLoginSessions": zod.number()
+}),
+  "applications": zod.object({
+  "total": zod.number()
+}),
+  "timestamp": zod.string()
+})
+
+
+/**
+ * @summary List users with optional search and status filter
+ */
+export const ListAdminUsersQueryParams = zod.object({
+  "search": zod.coerce.string().optional(),
+  "status": zod.enum(['active', 'suspended']).optional(),
+  "sortBy": zod.coerce.string().optional(),
+  "sortDir": zod.enum(['asc', 'desc']).optional(),
+  "page": zod.coerce.number().optional(),
+  "limit": zod.coerce.number().optional()
+})
+
+export const ListAdminUsersResponse = zod.object({
+  "users": zod.array(zod.object({
+  "id": zod.number().optional(),
+  "clerkId": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "isSuspended": zod.boolean(),
+  "suspensionReason": zod.string().nullish(),
+  "emailVerified": zod.boolean().optional(),
+  "createdAt": zod.string(),
+  "lastLoginAt": zod.string().nullish()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number(),
+  "totalPages": zod.number()
+})
+
+
+/**
+ * @summary Get a single user by Clerk ID
+ */
+export const GetAdminUserParams = zod.object({
+  "clerkId": zod.coerce.string()
+})
+
+export const GetAdminUserResponse = zod.object({
+  "id": zod.number().optional(),
+  "clerkId": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "isSuspended": zod.boolean(),
+  "suspensionReason": zod.string().nullish(),
+  "emailVerified": zod.boolean().optional(),
+  "createdAt": zod.string(),
+  "lastLoginAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Suspend a user
+ */
+export const SuspendAdminUserParams = zod.object({
+  "clerkId": zod.coerce.string()
+})
+
+export const SuspendAdminUserBody = zod.object({
+  "reason": zod.string().optional()
+})
+
+export const SuspendAdminUserResponse = zod.object({
+  "id": zod.number().optional(),
+  "clerkId": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "isSuspended": zod.boolean(),
+  "suspensionReason": zod.string().nullish(),
+  "emailVerified": zod.boolean().optional(),
+  "createdAt": zod.string(),
+  "lastLoginAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Reactivate (unsuspend) a user
+ */
+export const ActivateAdminUserParams = zod.object({
+  "clerkId": zod.coerce.string()
+})
+
+export const ActivateAdminUserResponse = zod.object({
+  "id": zod.number().optional(),
+  "clerkId": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "isSuspended": zod.boolean(),
+  "suspensionReason": zod.string().nullish(),
+  "emailVerified": zod.boolean().optional(),
+  "createdAt": zod.string(),
+  "lastLoginAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary Delete a user (requires confirm)
+ */
+export const DeleteAdminUserParams = zod.object({
+  "clerkId": zod.coerce.string()
+})
+
+export const DeleteAdminUserBody = zod.object({
+  "confirm": zod.boolean()
+})
+
+export const DeleteAdminUserResponse = zod.object({
+  "id": zod.number().optional(),
+  "clerkId": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "isSuspended": zod.boolean(),
+  "suspensionReason": zod.string().nullish(),
+  "emailVerified": zod.boolean().optional(),
+  "createdAt": zod.string(),
+  "lastLoginAt": zod.string().nullish()
+})
+
+
+/**
+ * @summary List user activity logs
+ */
+export const ListUserActivityQueryParams = zod.object({
+  "userId": zod.coerce.string().optional(),
+  "eventType": zod.coerce.string().optional(),
+  "feature": zod.coerce.string().optional(),
+  "page": zod.coerce.number().optional(),
+  "limit": zod.coerce.number().optional()
+})
+
+export const ListUserActivityResponse = zod.object({
+  "activities": zod.array(zod.object({
+  "id": zod.number(),
+  "userId": zod.string(),
+  "eventType": zod.string(),
+  "feature": zod.string(),
+  "resourceId": zod.string().nullish(),
+  "sessionId": zod.string().nullish(),
+  "metadata": zod.string().optional(),
+  "createdAt": zod.string()
+})),
+  "page": zod.number(),
+  "limit": zod.number()
+})
+
+
+/**
+ * @summary Export user activity logs as CSV
+ */
+export const ExportUserActivityResponse = zod.unknown()
+
+
+/**
+ * @summary List temporary admin assignments (Main Admin only)
+ */
+export const ListTempAdminsResponseItem = zod.object({
+  "id": zod.number(),
+  "clerkId": zod.string(),
+  "grantedBy": zod.string(),
+  "permissions": zod.array(zod.string()),
+  "expiresAt": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListTempAdminsResponse = zod.array(ListTempAdminsResponseItem)
+
+
+/**
+ * @summary Assign temporary admin (Main Admin only)
+ */
+export const CreateTempAdminBody = zod.object({
+  "clerkId": zod.string(),
+  "permissions": zod.array(zod.string()).optional(),
+  "expiresAt": zod.string().nullish()
+})
+
+export const CreateTempAdminResponse = zod.object({
+  "id": zod.number(),
+  "clerkId": zod.string(),
+  "grantedBy": zod.string(),
+  "permissions": zod.array(zod.string()),
+  "expiresAt": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Update temporary admin assignment (Main Admin only)
+ */
+export const UpdateTempAdminParams = zod.object({
+  "clerkId": zod.coerce.string()
+})
+
+export const UpdateTempAdminBody = zod.object({
+  "permissions": zod.array(zod.string()).optional(),
+  "isActive": zod.boolean().optional(),
+  "expiresAt": zod.string().nullish()
+})
+
+export const UpdateTempAdminResponse = zod.object({
+  "id": zod.number(),
+  "clerkId": zod.string(),
+  "grantedBy": zod.string(),
+  "permissions": zod.array(zod.string()),
+  "expiresAt": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary Revoke temporary admin (Main Admin only)
+ */
+export const RevokeTempAdminParams = zod.object({
+  "clerkId": zod.coerce.string()
+})
+
+export const RevokeTempAdminResponse = zod.object({
+  "id": zod.number(),
+  "clerkId": zod.string(),
+  "grantedBy": zod.string(),
+  "permissions": zod.array(zod.string()),
+  "expiresAt": zod.string().nullish(),
+  "isActive": zod.boolean(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+/**
+ * @summary List administrative audit logs
+ */
+export const ListAdminAuditLogsQueryParams = zod.object({
+  "page": zod.coerce.number().optional(),
+  "limit": zod.coerce.number().optional()
+})
+
+export const ListAdminAuditLogsResponse = zod.object({
+  "logs": zod.array(zod.object({
+  "id": zod.number(),
+  "actorId": zod.string(),
+  "actorRole": zod.string(),
+  "action": zod.string(),
+  "targetResource": zod.string().nullish(),
+  "targetId": zod.string().nullish(),
+  "success": zod.boolean(),
+  "metadata": zod.string().optional(),
+  "createdAt": zod.string()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number()
+})
+
+
+/**
+ * @summary List admin notifications
+ */
+export const ListAdminNotificationsResponseItem = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "relatedId": zod.string().nullish(),
+  "isRead": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListAdminNotificationsResponse = zod.array(ListAdminNotificationsResponseItem)
+
+
+/**
+ * @summary Create an admin notification (Main Admin only)
+ */
+export const CreateAdminNotificationBody = zod.object({
+  "type": zod.string(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "relatedId": zod.string().nullish()
+})
+
+export const CreateAdminNotificationResponse = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "relatedId": zod.string().nullish(),
+  "isRead": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Mark an admin notification as read
+ */
+export const MarkAdminNotificationReadParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const MarkAdminNotificationReadResponse = zod.object({
+  "id": zod.number(),
+  "type": zod.string(),
+  "title": zod.string(),
+  "message": zod.string(),
+  "relatedId": zod.string().nullish(),
+  "isRead": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary System health check (Main Admin only)
+ */
+export const GetSystemHealthResponse = zod.object({
+  "database": zod.string(),
+  "server": zod.string(),
+  "timestamp": zod.string(),
+  "mainAdminConfigured": zod.boolean()
+})
+
+
+/**
+ * @summary List all available permissions (Main Admin only)
+ */
+export const ListPermissionsResponse = zod.object({
+  "permissions": zod.array(zod.string())
+})
+
+

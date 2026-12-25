@@ -18,6 +18,10 @@ export const usersTable = pgTable("users", {
   lastSessionId: text("last_session_id"),
   // Track last login timestamp
   lastLoginAt: timestamp("last_login_at"),
+  // Account suspension flag (admin-controlled)
+  isSuspended: boolean("is_suspended").notNull().default(false),
+  // Suspension reason (admin-controlled)
+  suspensionReason: text("suspension_reason"),
 });
 
 export const insertUserSchema = createInsertSchema(usersTable).omit({ id: true, createdAt: true, updatedAt: true });

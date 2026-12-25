@@ -408,7 +408,6 @@ export interface StatusBreakdown {
   percentage?: number;
 }
 
-
 export interface UserEducation {
   id: number;
   userId: number;
@@ -635,6 +634,153 @@ export interface UserSocialLinkInput {
   url: string;
 }
 
+export type AdminStatsUsers = {
+  total: number;
+  active: number;
+  suspended: number;
+  newToday: number;
+  newThisWeek: number;
+  newThisMonth: number;
+  uniqueLogins: number;
+  totalLoginSessions: number;
+};
+
+export type AdminStatsApplications = {
+  total: number;
+};
+
+export interface AdminStats {
+  users: AdminStatsUsers;
+  applications: AdminStatsApplications;
+  timestamp: string;
+}
+
+export interface AdminUser {
+  id?: number;
+  clerkId: string;
+  email: string;
+  /** @nullable */
+  name: string | null;
+  isSuspended: boolean;
+  /** @nullable */
+  suspensionReason?: string | null;
+  emailVerified?: boolean;
+  createdAt: string;
+  /** @nullable */
+  lastLoginAt?: string | null;
+}
+
+export interface AdminUserListResponse {
+  users: AdminUser[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface SuspendUserInput {
+  reason?: string;
+}
+
+export interface DeleteUserInput {
+  confirm: boolean;
+}
+
+export interface AdminActivityLog {
+  id: number;
+  userId: string;
+  eventType: string;
+  feature: string;
+  /** @nullable */
+  resourceId?: string | null;
+  /** @nullable */
+  sessionId?: string | null;
+  metadata?: string;
+  createdAt: string;
+}
+
+export interface AdminActivityListResponse {
+  activities: AdminActivityLog[];
+  page: number;
+  limit: number;
+}
+
+export interface AdminAssignment {
+  id: number;
+  clerkId: string;
+  grantedBy: string;
+  permissions: string[];
+  /** @nullable */
+  expiresAt?: string | null;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminAssignmentInput {
+  clerkId: string;
+  permissions?: string[];
+  /** @nullable */
+  expiresAt?: string | null;
+}
+
+export interface AdminAssignmentUpdate {
+  permissions?: string[];
+  isActive?: boolean;
+  /** @nullable */
+  expiresAt?: string | null;
+}
+
+export interface AdminAuditLog {
+  id: number;
+  actorId: string;
+  actorRole: string;
+  action: string;
+  /** @nullable */
+  targetResource?: string | null;
+  /** @nullable */
+  targetId?: string | null;
+  success: boolean;
+  metadata?: string;
+  createdAt: string;
+}
+
+export interface AdminAuditListResponse {
+  logs: AdminAuditLog[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export interface AdminNotification {
+  id: number;
+  type: string;
+  title: string;
+  message: string;
+  /** @nullable */
+  relatedId?: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface AdminNotificationInput {
+  type: string;
+  title: string;
+  message: string;
+  /** @nullable */
+  relatedId?: string | null;
+}
+
+export interface SystemHealth {
+  database: string;
+  server: string;
+  timestamp: string;
+  mainAdminConfigured: boolean;
+}
+
+export interface PermissionList {
+  permissions: string[];
+}
 
 export type ListJobsParams = {
 search?: string;
@@ -707,5 +853,43 @@ export const GetApplicationTimelinePeriod = {
 
 export type ListNotificationsParams = {
 unreadOnly?: boolean;
+};
+
+export type ListAdminUsersParams = {
+search?: string;
+status?: ListAdminUsersStatus;
+sortBy?: string;
+sortDir?: ListAdminUsersSortDir;
+page?: number;
+limit?: number;
+};
+
+export type ListAdminUsersStatus = typeof ListAdminUsersStatus[keyof typeof ListAdminUsersStatus];
+
+
+export const ListAdminUsersStatus = {
+  active: 'active',
+  suspended: 'suspended',
+} as const;
+
+export type ListAdminUsersSortDir = typeof ListAdminUsersSortDir[keyof typeof ListAdminUsersSortDir];
+
+
+export const ListAdminUsersSortDir = {
+  asc: 'asc',
+  desc: 'desc',
+} as const;
+
+export type ListUserActivityParams = {
+userId?: string;
+eventType?: string;
+feature?: string;
+page?: number;
+limit?: number;
+};
+
+export type ListAdminAuditLogsParams = {
+page?: number;
+limit?: number;
 };
 

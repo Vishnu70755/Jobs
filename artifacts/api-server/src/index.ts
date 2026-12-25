@@ -91,5 +91,11 @@ app.listen(port, async (err) => {
 
   logger.info({ port }, "Server listening");
 
+  const mainAdminConfigured = Boolean(process.env.MAIN_ADMIN_CLERK_ID);
+  logger.info(
+    { mainAdminConfigured },
+    mainAdminConfigured ? "Main Admin access: ok" : "Main Admin not configured"
+  );
+
   await seedIndianJobs();
 });
