@@ -92,11 +92,12 @@ router.post("/analyze", resolveUser, async (req: Request, res: Response) => {
           event: 'ats_analysis_email_sent'
         }, "ATS analysis email sent successfully");
       }
-    } catch (emailError) {
+    } catch (err) {
       // Log email error but don't fail the request
+      const errorMessage = err instanceof Error ? err.message : String(err);
       req.log.error({
         userId: user.id,
-        error: emailError.message,
+        error: errorMessage,
         timestamp: new Date().toISOString(),
         event: 'ats_analysis_email_failed'
       }, "Failed to send ATS analysis email");

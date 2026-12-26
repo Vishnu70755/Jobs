@@ -20,8 +20,14 @@ if (Number.isNaN(port) || port <= 0) {
 
 async function seedIndianJobs() {
   try {
-    // Clear existing jobs to ensure only demo jobs remain
-    await db.execute(sql`DELETE FROM ${jobsTable}`);
+    // Only seed when the table is empty: never delete existing jobs on restart
+    const existing = await db
+      .select({ count: sql`count(*)` })
+      .from(jobsTable);
+    if (Number(existing[0]?.count ?? 0) > 0) {
+      logger.info("Jobs already present; demo seed skipped");
+      return;
+    }
 
     await db.insert(jobsTable).values([
       {

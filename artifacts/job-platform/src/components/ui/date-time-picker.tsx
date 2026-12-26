@@ -159,17 +159,8 @@ export const DateTimePicker = React.forwardRef(
                     disabled={false}
                     numberOfMonths={1}
                     mode="single"
-                    // Prevent past dates
-                    minDate={(minDate ?? new Date()).toISOString().split('T')[0]}
-                    // Show today highlight
-                    todayButton={{
-                      label: "Today",
-                      onClick: () => {
-                        const today = new Date();
-                        setDateValue(today);
-                        onDateOrTimeChange(today);
-                      },
-                    }}
+                    // Prevent past dates (react-day-picker v9: use `hidden` instead of removed `minDate`)
+                    hidden={[(d) => d < (minDate ?? new Date())]}
                   />
                 </div>
               </div>
@@ -184,7 +175,7 @@ export const DateTimePicker = React.forwardRef(
                       const hour = e.target.value.padStart(2, "0");
                       const minute = timeValue.split(":")[1] || "00";
                       setTimeValue(`${hour}:${minute}`);
-                      onDateOrTimeChange(dateValue);
+                      onDateOrTimeChange(dateValue ?? null);
                     }}
                     className="block w-full rounded-md border border-input bg-background px-3 py-1 text-base text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                   >
@@ -200,7 +191,7 @@ export const DateTimePicker = React.forwardRef(
                       const hour = timeValue.split(":")[0] || "00";
                       const minute = e.target.value.padStart(2, "0");
                       setTimeValue(`${hour}:${minute}`);
-                      onDateOrTimeChange(dateValue);
+                      onDateOrTimeChange(dateValue ?? null);
                     }}
                     className="block w-full rounded-md border border-input bg-background px-3 py-1 text-base text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
                   >

@@ -129,7 +129,6 @@ router.get("/saved", requireAuth, resolveUser, async (req, res) => {
         applyUrl: jobsTable.applyUrl,
         isNew: jobsTable.isNew,
         isHot: jobsTable.isHot,
-        matchScore: jobsTable.matchScore,
         postedAt: jobsTable.postedAt,
         expiresAt: jobsTable.expiresAt,
         createdAt: jobsTable.createdAt,

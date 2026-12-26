@@ -17,7 +17,7 @@ export const AvatarFallbackImg = React.memo(
     className = "",
   }: AvatarFallbackImgProps) => {
     const [src, setSrc] = React.useState<string | null>(() => {
-      return getAvatarUrl(dbAvatarUrl, clerkAvatarUrl);
+      return getAvatarUrl(dbAvatarUrl, clerkAvatarUrl) ?? null;
     });
 
     const handleError = React.useCallback(() => {

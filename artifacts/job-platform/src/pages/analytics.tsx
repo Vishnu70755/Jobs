@@ -35,6 +35,20 @@ const TOOLTIP_STYLE = {
 };
 
 const RADIAN = Math.PI / 180;
+interface AnalyticsData {
+  overview: {
+    totalApplications?: number;
+    responseRate?: number;
+    interviewRate?: number;
+    offersReceived?: number;
+  } | null;
+  timeline: { date: string; count: number }[];
+  statusData: { status: string; count: number }[];
+  cityData: { city: string; count: number; fill?: string }[];
+  salaryData: { band: string; count: number }[];
+  stateData: { state: string; city?: string; percentage?: number }[];
+}
+
 function renderCustomLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent }: any) {
   if (percent < 0.08) return null;
   const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
@@ -80,7 +94,7 @@ export default function Analytics() {
     };
   };
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useQuery<AnalyticsData>({
     queryKey: ['analytics'],
     queryFn: fetchAnalytics,
     // Refetch every 5 minutes instead of every second to reduce load

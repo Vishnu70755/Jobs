@@ -12,7 +12,7 @@ import { logger } from "./lib/logger";
 // initializes, so MAIN_ADMIN_CLERK_ID (and any other server secrets) are
 // available to middleware and route handlers. This file is never read by the frontend.
 dotenvConfig({
-  path: join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", ".env"),
+  path: join(dirname(fileURLToPath(import.meta.url)), "..", "..", ".env"),
 });
 
 const app: Express = express();

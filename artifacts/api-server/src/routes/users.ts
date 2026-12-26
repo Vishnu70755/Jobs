@@ -48,10 +48,10 @@ router.post("/request-verification", resolveUser, async (req, res) => {
         timestamp: new Date().toISOString(),
         event: 'email_verification_sent'
       }, "Verification email sent successfully");
-    } catch (emailError) {
+    } catch (err) {
       // Log email error but don't fail the request
       req.log.error({
-        error: emailError.message,
+        error: err instanceof Error ? err.message : String(err),
         to: user.email,
         subject: "Verify your email address",
         timestamp: new Date().toISOString(),
@@ -94,10 +94,10 @@ router.get("/verify-email/:token", async (req, res) => {
       })
       .where(eq(usersTable.id, user.id));
 
-    res.json({ message: "Email verified successfully" });
+    return res.json({ message: "Email verified successfully" });
   } catch (err) {
     req.log.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -147,10 +147,10 @@ router.post("/forgot-password", async (req, res) => {
         timestamp: new Date().toISOString(),
         event: 'email_password_reset_sent'
       }, "Reset email sent successfully");
-    } catch (emailError) {
+    } catch (err) {
       // Log email error but don't fail the request
       req.log.error({
-        error: emailError.message,
+        error: err instanceof Error ? err.message : String(err),
         to: user.email,
         subject: "Reset your password",
         timestamp: new Date().toISOString(),
@@ -158,10 +158,10 @@ router.post("/forgot-password", async (req, res) => {
       }, "Failed to send reset email");
     }
 
-    res.json({ message: "If the email exists, a reset link has been sent" });
+    return res.json({ message: "If the email exists, a reset link has been sent" });
   } catch (err) {
     req.log.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -201,10 +201,10 @@ router.post("/reset-password", async (req, res) => {
       })
       .where(eq(usersTable.id, user.id));
 
-    res.json({ message: "Password has been reset successfully" });
+    return res.json({ message: "Password has been reset successfully" });
   } catch (err) {
     req.log.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -223,10 +223,10 @@ router.post("/change-password", resolveUser, async (req, res) => {
       password: newPassword,
     });
 
-    res.json({ message: "Password changed successfully" });
+    return res.json({ message: "Password changed successfully" });
   } catch (err) {
     req.log.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -352,9 +352,10 @@ router.post("/login-notification", resolveUser, async (req, res) => {
       await mailService.sendTemplateEmail(user.email, emailTemplate);
 
       res.json({ message: "Login notification sent" });
-    } catch (emailError) {
+    } catch (err) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
       req.log.error({
-        error: emailError.message,
+        error: errorMessage,
         to: user.email,
         subject: "Login notification",
         timestamp: new Date().toISOString(),

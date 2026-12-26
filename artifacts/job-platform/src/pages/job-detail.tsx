@@ -20,7 +20,7 @@ export default function JobDetail() {
   const saveJobMutation = useSaveJob();
   const unsaveJobMutation = useUnsaveJob();
   const createAppMutation = useCreateApplication();
-  const { data: applications } = useListApplications({ query: { queryKey: getListApplicationsQueryKey() } });
+  const { data: applications } = useListApplications(undefined, { query: { queryKey: getListApplicationsQueryKey() } });
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isTracked, setIsTracked] = useState(false);

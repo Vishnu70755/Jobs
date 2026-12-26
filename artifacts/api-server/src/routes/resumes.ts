@@ -63,11 +63,12 @@ router.post("/", resolveUser, async (req, res) => {
           event: 'resume_upload_email_sent'
         }, "Resume upload email sent successfully");
       }
-    } catch (emailError) {
+    } catch (err) {
       // Log email error but don't fail the request
+      const errorMessage = err instanceof Error ? err.message : String(err);
       req.log.error({
         userId: user.id,
-        error: emailError.message,
+        error: errorMessage,
         timestamp: new Date().toISOString(),
         event: 'resume_upload_email_failed'
       }, "Failed to send resume upload email");
@@ -135,11 +136,12 @@ router.patch("/:id", resolveUser, async (req, res) => {
           event: 'resume_update_email_sent'
         }, "Resume update email sent successfully");
       }
-    } catch (emailError) {
+    } catch (err) {
       // Log email error but don't fail the request
+      const errorMessage = err instanceof Error ? err.message : String(err);
       req.log.error({
         userId: user.id,
-        error: emailError.message,
+        error: errorMessage,
         timestamp: new Date().toISOString(),
         event: 'resume_update_email_failed'
       }, "Failed to send resume update email");

@@ -361,7 +361,7 @@ function JobDetailPanel({
   onClose: () => void;
 }) {
   const [isTracked, setIsTracked] = useState(false);
-  const { data: applications } = useListApplications({ query: { queryKey: getListApplicationsQueryKey() } });
+  const { data: applications } = useListApplications(undefined, { query: { queryKey: getListApplicationsQueryKey() } });
 
   useEffect(() => {
     if (applications && job) {

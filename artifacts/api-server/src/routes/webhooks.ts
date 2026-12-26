@@ -58,7 +58,7 @@ router.post("/clerk", async (req: Request, res: Response, next: NextFunction) =>
     return res.status(200).json({ sent: true });
   } catch (err) {
     logger.error({
-      err: err.message,
+      err: err instanceof Error ? err.message : String(err),
       timestamp: new Date().toISOString(),
       event: 'webhook_processing_error'
     }, "Error processing clerk webhook");

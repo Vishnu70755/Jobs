@@ -190,7 +190,7 @@ router.post("/", resolveUser, async (req, res) => {
       }
     }
 
-    res.status(201).json(app);
+    return res.status(201).json(app);
   } catch (err) {
     if (err instanceof z.ZodError) {
       // Validation error
@@ -199,7 +199,7 @@ router.post("/", resolveUser, async (req, res) => {
     }
 
     req.log.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -387,7 +387,7 @@ router.patch("/:id", resolveUser, async (req, res) => {
       }
     }
 
-    res.json(updated);
+    return res.json(updated);
   } catch (err) {
     if (err instanceof z.ZodError) {
       // Validation error
@@ -396,7 +396,7 @@ router.patch("/:id", resolveUser, async (req, res) => {
     }
 
     req.log.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -438,10 +438,10 @@ router.post("/:id/track", resolveUser, async (req, res) => {
       return res.status(404).json({ error: "Application not found" });
     }
 
-    res.json({ success: true, isTracked: updated.isTracked });
+    return res.json({ success: true, isTracked: updated.isTracked });
   } catch (err) {
     req.log.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
@@ -482,10 +482,10 @@ router.delete("/:id/track", resolveUser, async (req, res) => {
       return res.status(404).json({ error: "Application not found" });
     }
 
-    res.json({ success: true, isTracked: updated.isTracked });
+    return res.json({ success: true, isTracked: updated.isTracked });
   } catch (err) {
     req.log.error(err);
-    res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ error: "Internal server error" });
   }
 });
 
