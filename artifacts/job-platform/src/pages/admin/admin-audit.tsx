@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { customFetch } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ShieldAlert, FileText, Clock } from "lucide-react";
@@ -16,20 +17,19 @@ export default function AdminAudit() {
 
   useEffect(() => {
     let cancelled = false;
-    const url = new URL("/api/admin/audit-logs", window.location.origin);
-    url.searchParams.set("page", String(page));
-    url.searchParams.set("limit", String(limit));
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", String(limit));
 
-    fetch(url.toString())
-      .then((r) => {
-        if (r.status === 403) throw new Error("forbidden");
-        if (!r.ok) throw new Error("Failed to load audit logs");
-        return r.json();
-      })
+    customFetch<{ logs: any[]; total: number }>(`/api/admin/audit-logs?${params.toString()}`)
       .then((data) => { if (!cancelled) { setLogs(data.logs ?? []); setTotal(data.total ?? 0); } })
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message === "forbidden" ? "You do not have permission to view audit logs." : err.message);
+        if ((err as any)?.status === 403) {
+          setError("You do not have permission to view audit logs.");
+        } else {
+          setError(err instanceof Error ? err.message : "Failed to load audit logs");
+        }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };

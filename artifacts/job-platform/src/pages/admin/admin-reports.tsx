@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { customFetch } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { FileText, BarChart3, ClipboardList, AlertTriangle } from "lucide-react";
@@ -16,16 +17,19 @@ export default function AdminReports() {
   const handleExport = async (endpoint: string, name: string) => {
     setLoading((prev) => ({ ...prev, [endpoint]: true }));
     try {
-      const r = await fetch(endpoint);
-      if (r.status === 403) { alert("You do not have permission to export this report."); return; }
-      if (!r.ok) { alert("Failed to export report"); return; }
-      const blob = await r.blob();
+      const blob = await customFetch<Blob>(endpoint, { responseType: "blob" });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
       a.download = `${name.replace(/\s+/g, "-").toLowerCase()}.csv`;
       a.click();
       window.URL.revokeObjectURL(url);
+    } catch (err) {
+      if ((err as any)?.status === 403) {
+        alert("You do not have permission to export this report.");
+      } else {
+        alert("Failed to export report");
+      }
     } finally {
       setLoading((prev) => ({ ...prev, [endpoint]: false }));
     }

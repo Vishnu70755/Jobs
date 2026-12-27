@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { customFetch } from "@workspace/api-client-react";
 import {
   Card, CardContent, CardHeader, CardTitle,
 } from "@/components/ui/card";
@@ -25,19 +26,14 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/admin/dashboard/stats")
-      .then((r) => {
-        if (r.status === 403) throw new Error("forbidden");
-        if (!r.ok) throw new Error("Failed to load stats");
-        return r.json();
-      })
+    customFetch<{ users: any; applications: any }>("/api/admin/dashboard/stats")
       .then((data) => { if (!cancelled) setStats(data); })
       .catch((err) => {
         if (cancelled) return;
-        if (err.message === "forbidden") {
+        if ((err as any)?.status === 403) {
           setError("You do not have permission to view the admin dashboard.");
         } else {
-          setError(err.message);
+          setError(err instanceof Error ? err.message : "Failed to load stats");
         }
       })
       .finally(() => { if (!cancelled) setLoading(false); });

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { customFetch } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Settings, Bell, Shield, Lock, AlertTriangle } from "lucide-react";
@@ -16,15 +17,14 @@ export default function AdminSettings() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/admin/settings")
-      .then((r) => {
-        if (r.status === 403) throw new Error("forbidden");
-        if (!r.ok) throw new Error("Failed to load settings");
-        return r.json();
-      })
+    customFetch("/api/admin/settings")
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message === "forbidden" ? "You do not have permission to manage settings." : err.message);
+        if ((err as any)?.status === 403) {
+          setError("You do not have permission to manage settings.");
+        } else {
+          setError(err instanceof Error ? err.message : "Failed to load settings");
+        }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };

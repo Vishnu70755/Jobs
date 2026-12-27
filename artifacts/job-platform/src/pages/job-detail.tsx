@@ -20,6 +20,7 @@ export default function JobDetail() {
   const saveJobMutation = useSaveJob();
   const unsaveJobMutation = useUnsaveJob();
   const createAppMutation = useCreateApplication();
+  const deleteAppMutation = useDeleteApplication();
   const { data: applications } = useListApplications(undefined, { query: { queryKey: getListApplicationsQueryKey() } });
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -27,51 +28,40 @@ export default function JobDetail() {
 
   // Check if job is already tracked
   useEffect(() => {
-    if (applications && job) {
-      const tracked = applications.some(app => app.jobId === job.id);
-      setIsTracked(tracked);
-    }
-  }, [applications, job]);
+    setIsTracked(applications?.some((app: any) => app.jobId === job?.id) ?? false);
+  }, [applications, job?.id]);
 
   const handleToggleSave = () => {
     if (!job) return;
+    const target = !job.isSaved;
+    const mutation = target ? saveJobMutation : unsaveJobMutation;
 
-    if (job.isSaved) {
-      unsaveJobMutation.mutate({ id }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetJobQueryKey(id) });
-          queryClient.invalidateQueries({ queryKey: getListApplicationsQueryKey() });
-          queryClient.invalidateQueries({ queryKey: getGetApplicationBoardQueryKey() });
-          queryClient.invalidateQueries({ queryKey: ['analytics'] });
-          toast({ title: "Job removed from saved list" });
-        },
-        onError: (error: any) => {
-          toast({ title: "Failed to remove from saved list", variant: "destructive" });
-        }
-      });
-    } else {
-      saveJobMutation.mutate({ id }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetJobQueryKey(id) });
-          queryClient.invalidateQueries({ queryKey: getListApplicationsQueryKey() });
-          queryClient.invalidateQueries({ queryKey: getGetApplicationBoardQueryKey() });
-          queryClient.invalidateQueries({ queryKey: ['analytics'] });
-          toast({ title: "Job saved successfully" });
-        },
-        onError: (error: any) => {
-          if (error?.response?.status === 409 || error?.message?.includes("already")) {
-            toast({ title: "Already saved", description: "This job is already in your saved list.", variant: "destructive" });
-          } else {
-            toast({ title: "Failed to save job", variant: "destructive" });
-          }
-        }
-      });
-    }
+    // Optimistically flip the saved state so the button flips instantly and linked
+    // features stay in sync; roll back if the server rejects it.
+    const jobKey = getGetJobQueryKey(id);
+    const prevJob = queryClient.getQueryData(jobKey);
+    queryClient.setQueryData(jobKey, (old: any) => (old ? { ...old, isSaved: target } : old));
+
+    mutation.mutate({ id }, {
+      onError: () => {
+        queryClient.setQueryData(jobKey, prevJob);
+        toast({ title: target ? "Failed to save job" : "Failed to remove from saved list", variant: "destructive" });
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: jobKey });
+        queryClient.invalidateQueries({ queryKey: ["/api/jobs"], exact: false });
+        queryClient.invalidateQueries({ queryKey: getListApplicationsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetApplicationBoardQueryKey() });
+        queryClient.invalidateQueries({ queryKey: ['analytics'] });
+        toast({ title: target ? "Job saved successfully" : "Job removed from saved list" });
+      }
+    });
   };
 
   const handleTrack = () => {
     if (!job || isTracked) return;
 
+    setIsTracked(true);
     createAppMutation.mutate(
       {
         data: {
@@ -84,9 +74,9 @@ export default function JobDetail() {
       },
       {
         onSuccess: () => {
-          setIsTracked(true);
           queryClient.invalidateQueries({ queryKey: getGetJobQueryKey(id) });
           queryClient.invalidateQueries({ queryKey: getListApplicationsQueryKey() });
+          queryClient.invalidateQueries({ queryKey: ["/api/jobs"], exact: false });
           queryClient.invalidateQueries({ queryKey: getGetApplicationBoardQueryKey() });
           queryClient.invalidateQueries({ queryKey: ['analytics'] });
           toast({ title: "Application tracked!", description: `${job.title} at ${job.company} added to your tracker.` });
@@ -96,6 +86,7 @@ export default function JobDetail() {
             setIsTracked(true);
             toast({ title: "Already tracked", description: "This job is already in your tracker.", variant: "destructive" });
           } else {
+            setIsTracked(false);
             toast({ title: "Failed to track application", variant: "destructive" });
           }
         },
@@ -110,7 +101,6 @@ export default function JobDetail() {
     const app = applications?.find(a => a.jobId === job.id);
     if (!app) return;
 
-    const deleteAppMutation = useDeleteApplication();
     deleteAppMutation.mutate(
       { id: app.id },
       {
@@ -118,6 +108,7 @@ export default function JobDetail() {
           setIsTracked(false);
           queryClient.invalidateQueries({ queryKey: getGetJobQueryKey(id) });
           queryClient.invalidateQueries({ queryKey: getListApplicationsQueryKey() });
+          queryClient.invalidateQueries({ queryKey: ["/api/jobs"], exact: false });
           queryClient.invalidateQueries({ queryKey: getGetApplicationBoardQueryKey() });
           queryClient.invalidateQueries({ queryKey: ['analytics'] });
           toast({ title: "Application untracked" });

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { customFetch } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Monitor, Database, Server, ShieldCheck } from "lucide-react";
 import { AlertTriangle } from "lucide-react";
@@ -11,16 +12,15 @@ export default function AdminSystemHealth() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/admin/system/health")
-      .then((r) => {
-        if (r.status === 403) throw new Error("forbidden");
-        if (!r.ok) throw new Error("Failed to load health");
-        return r.json();
-      })
+    customFetch("/api/admin/system/health")
       .then((data) => { if (!cancelled) setHealth(data); })
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message === "forbidden" ? "Main Admin access required to view system health." : err.message);
+        if ((err as any)?.status === 403) {
+          setError("Main Admin access required to view system health.");
+        } else {
+          setError(err instanceof Error ? err.message : "Failed to load health");
+        }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };

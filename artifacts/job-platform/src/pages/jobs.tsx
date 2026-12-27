@@ -289,6 +289,11 @@ export default function Jobs() {
                         <span className="text-xs text-muted-foreground">
                           {job.createdAt ? timeAgoIN(job.createdAt) : ""}
                         </span>
+                        {(job as any).isSaved && (
+                          <span className="text-xs bg-green-600/10 text-green-600 border border-green-600/20 rounded px-2 py-0.5 flex items-center gap-1">
+                            <BookmarkIcon className="w-3 h-3" /> Saved
+                          </span>
+                        )}
                       </div>
                     </div>
                     {salary && (
@@ -363,12 +368,11 @@ function JobDetailPanel({
   const [isTracked, setIsTracked] = useState(false);
   const { data: applications } = useListApplications(undefined, { query: { queryKey: getListApplicationsQueryKey() } });
 
+  // Recompute tracked state from the server whenever the job or applications change so the
+  // "tracked" flag never leaks from one job into the next.
   useEffect(() => {
-    if (applications && job) {
-      const tracked = applications.some(app => app.jobId === job.id);
-      setIsTracked(tracked);
-    }
-  }, [applications, job]);
+    setIsTracked(applications?.some((app: any) => app.jobId === job.id) ?? false);
+  }, [applications, job.id]);
 
   const salary = formatSalaryRange(job.salaryMin, job.salaryMax, job.salaryCurrency ?? "USD");
   const saveJobMutation = useSaveJob();
@@ -377,23 +381,29 @@ function JobDetailPanel({
   const { toast } = useToast();
 
   const handleToggleSave = () => {
-    if (job.isSaved) {
-      unsaveJobMutation.mutate({ id: job.id }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetJobQueryKey(job.id) });
-          queryClient.invalidateQueries({ queryKey: getGetApplicationBoardQueryKey() });
-          toast({ title: "Job removed from saved list" });
-        }
-      });
-    } else {
-      saveJobMutation.mutate({ id: job.id }, {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetJobQueryKey(job.id) });
-          queryClient.invalidateQueries({ queryKey: getGetApplicationBoardQueryKey() });
-          toast({ title: "Job saved successfully" });
-        }
-      });
-    }
+    const target = !job.isSaved;
+    const mutation = target ? saveJobMutation : unsaveJobMutation;
+
+    // Optimistically flip the saved state in the detail cache so the button flips
+    // instantly and every linked feature stays in sync; roll back if the server rejects it.
+    const jobKey = getGetJobQueryKey(job.id);
+    const prevJob = queryClient.getQueryData(jobKey);
+    queryClient.setQueryData(jobKey, (old: any) => (old ? { ...old, isSaved: target } : old));
+
+    mutation.mutate({ id: job.id }, {
+      onError: () => {
+        queryClient.setQueryData(jobKey, prevJob);
+        toast({ title: target ? "Failed to save job" : "Failed to remove from saved list", variant: "destructive" });
+      },
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: jobKey });
+        queryClient.invalidateQueries({ queryKey: ["/api/jobs"], exact: false });
+        queryClient.invalidateQueries({ queryKey: getGetApplicationBoardQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getListApplicationsQueryKey() });
+        queryClient.invalidateQueries({ queryKey: ["analytics"] });
+        toast({ title: target ? "Job saved successfully" : "Job removed from saved list" });
+      }
+    });
   };
 
   const handleTrack = () => {

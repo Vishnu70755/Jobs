@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { customFetch } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
@@ -17,37 +18,41 @@ export default function AdminActivity() {
 
   useEffect(() => {
     let cancelled = false;
-    const url = new URL("/api/admin/activity", window.location.origin);
-    if (userId) url.searchParams.set("userId", userId);
-    if (eventType) url.searchParams.set("eventType", eventType);
-    if (feature) url.searchParams.set("feature", feature);
+    const params = new URLSearchParams();
+    if (userId) params.set("userId", userId);
+    if (eventType) params.set("eventType", eventType);
+    if (feature) params.set("feature", feature);
 
-    fetch(url.toString())
-      .then((r) => {
-        if (r.status === 403) throw new Error("forbidden");
-        if (!r.ok) throw new Error("Failed to load activity");
-        return r.json();
-      })
+    customFetch<{ activities: any[] }>(`/api/admin/activity?${params.toString()}`)
       .then((data) => { if (!cancelled) setActivities(data.activities ?? []); })
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message === "forbidden" ? "You do not have permission to view activity." : err.message);
+        if ((err as any)?.status === 403) {
+          setError("You do not have permission to view activity.");
+        } else {
+          setError(err instanceof Error ? err.message : "Failed to load activity");
+        }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [userId, eventType, feature]);
 
   const handleExport = async () => {
-    const r = await fetch("/api/admin/activity/export");
-    if (r.status === 403) { setError("You do not have permission to export activity."); return; }
-    if (!r.ok) { setError("Failed to export activity"); return; }
-    const blob = await r.blob();
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "activity-export.csv";
-    a.click();
-    window.URL.revokeObjectURL(url);
+    try {
+      const blob = await customFetch<Blob>("/api/admin/activity/export", { responseType: "blob" });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "activity-export.csv";
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      if ((err as any)?.status === 403) {
+        setError("You do not have permission to export activity.");
+      } else {
+        setError("Failed to export activity");
+      }
+    }
   };
 
   if (loading) {

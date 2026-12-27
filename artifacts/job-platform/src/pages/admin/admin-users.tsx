@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { customFetch } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
@@ -44,25 +45,24 @@ export default function AdminUsers() {
 
   const fetchUsers = useCallback(() => {
     setLoading(true);
-    const url = new URL("/api/admin/users", window.location.origin);
-    url.searchParams.set("page", String(page));
-    url.searchParams.set("limit", String(limit));
-    if (search) url.searchParams.set("search", search);
-    if (status !== "all") url.searchParams.set("status", status);
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+    if (search) params.set("search", search);
+    if (status !== "all") params.set("status", status);
 
-    fetch(url.toString())
-      .then((r) => {
-        if (r.status === 403) throw new Error("forbidden");
-        if (!r.ok) throw new Error("Failed to load users");
-        return r.json();
-      })
+    customFetch<{ users: any[]; total: number }>(`/api/admin/users?${params.toString()}`)
       .then((data) => {
         setUsers(data.users ?? []);
         setTotal(data.total ?? 0);
         setError(null);
       })
       .catch((err) => {
-        setError(err.message === "forbidden" ? "You do not have permission to manage users." : err.message);
+        if ((err as any)?.status === 403) {
+          setError("You do not have permission to manage users.");
+        } else {
+          setError(err instanceof Error ? err.message : "Failed to load users");
+        }
       })
       .finally(() => setLoading(false));
   }, [page, search, status, limit]);
@@ -70,40 +70,58 @@ export default function AdminUsers() {
   useEffect(() => { fetchUsers(); }, [fetchUsers]);
 
   const handleSuspend = async (clerkId: string, reason: string) => {
-    const r = await fetch(`/api/admin/users/${encodeURIComponent(clerkId)}/suspend`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reason }),
-    });
-    if (r.status === 403) { setError("You do not have permission to suspend users."); return; }
-    if (!r.ok) { setError("Failed to suspend user"); return; }
-    setSuspendOpen(false);
-    setSuspendTarget(null);
-    form.reset();
-    fetchUsers();
+    try {
+      await customFetch(`/api/admin/users/${encodeURIComponent(clerkId)}/suspend`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason }),
+      });
+      setSuspendOpen(false);
+      setSuspendTarget(null);
+      form.reset();
+      fetchUsers();
+    } catch (err) {
+      if ((err as any)?.status === 403) {
+        setError("You do not have permission to suspend users.");
+      } else {
+        setError("Failed to suspend user");
+      }
+    }
   };
 
   const handleActivate = async (clerkId: string) => {
-    const r = await fetch(`/api/admin/users/${encodeURIComponent(clerkId)}/activate`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({}),
-    });
-    if (r.status === 403) { setError("You do not have permission to activate users."); return; }
-    if (!r.ok) { setError("Failed to activate user"); return; }
-    fetchUsers();
+    try {
+      await customFetch(`/api/admin/users/${encodeURIComponent(clerkId)}/activate`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      fetchUsers();
+    } catch (err) {
+      if ((err as any)?.status === 403) {
+        setError("You do not have permission to activate users.");
+      } else {
+        setError("Failed to activate user");
+      }
+    }
   };
 
   const handleDelete = async (clerkId: string) => {
     if (!window.confirm("Are you sure you want to delete this user? This cannot be undone.")) return;
-    const r = await fetch(`/api/admin/users/${encodeURIComponent(clerkId)}/delete`, {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ confirm: true }),
-    });
-    if (r.status === 403) { setError("You do not have permission to delete users."); return; }
-    if (!r.ok) { setError("Failed to delete user"); return; }
-    fetchUsers();
+    try {
+      await customFetch(`/api/admin/users/${encodeURIComponent(clerkId)}/delete`, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: true }),
+      });
+      fetchUsers();
+    } catch (err) {
+      if ((err as any)?.status === 403) {
+        setError("You do not have permission to delete users.");
+      } else {
+        setError("Failed to delete user");
+      }
+    }
   };
 
   if (loading) {

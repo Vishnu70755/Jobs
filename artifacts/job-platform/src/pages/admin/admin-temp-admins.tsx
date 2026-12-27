@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { customFetch } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
@@ -47,16 +48,15 @@ export default function AdminTempAdmins() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/admin/admins")
-      .then((r) => {
-        if (r.status === 403) throw new Error("forbidden");
-        if (!r.ok) throw new Error("Failed to load admins");
-        return r.json();
-      })
+    customFetch<{ admins: any[] }>("/api/admin/admins")
       .then((data) => { if (!cancelled) setAdmins(data.admins ?? []); })
       .catch((err) => {
         if (cancelled) return;
-        setError(err.message === "forbidden" ? "Main Admin access required to manage temporary admins." : err.message);
+        if ((err as any)?.status === 403) {
+          setError("Main Admin access required to manage temporary admins.");
+        } else {
+          setError(err instanceof Error ? err.message : "Failed to load admins");
+        }
       })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
@@ -67,42 +67,59 @@ export default function AdminTempAdmins() {
   };
 
   const handleCreate = async () => {
-    const r = await fetch("/api/admin/admins", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clerkId: createClerkId, permissions: selectedPermissions, expiresAt: createExpiresAt || null }),
-    });
-    if (r.status === 403) { setError("Main Admin access required."); return; }
-    if (!r.ok) { setError("Failed to create admin assignment"); return; }
-    setCreateOpen(false);
-    setCreateClerkId(""); setCreateExpiresAt(""); setSelectedPermissions([]);
-    loadAdmins();
+    try {
+      await customFetch("/api/admin/admins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clerkId: createClerkId, permissions: selectedPermissions, expiresAt: createExpiresAt || null }),
+      });
+      setCreateOpen(false);
+      setCreateClerkId(""); setCreateExpiresAt(""); setSelectedPermissions([]);
+      loadAdmins();
+    } catch (err) {
+      if ((err as any)?.status === 403) {
+        setError("Main Admin access required.");
+      } else {
+        setError("Failed to create admin assignment");
+      }
+    }
   };
 
   const handleUpdate = async () => {
-    const r = await fetch(`/api/admin/admins/${encodeURIComponent(editClerkId)}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ permissions: editPermissions, isActive: editIsActive, expiresAt: editExpiresAt || null }),
-    });
-    if (r.status === 403) { setError("Main Admin access required."); return; }
-    if (!r.ok) { setError("Failed to update admin assignment"); return; }
-    setEditOpen(false);
-    loadAdmins();
+    try {
+      await customFetch(`/api/admin/admins/${encodeURIComponent(editClerkId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ permissions: editPermissions, isActive: editIsActive, expiresAt: editExpiresAt || null }),
+      });
+      setEditOpen(false);
+      loadAdmins();
+    } catch (err) {
+      if ((err as any)?.status === 403) {
+        setError("Main Admin access required.");
+      } else {
+        setError("Failed to update admin assignment");
+      }
+    }
   };
 
   const handleRevoke = async (clerkId: string) => {
     if (!window.confirm("Revoke this user's admin access?")) return;
-    const r = await fetch(`/api/admin/admins/${encodeURIComponent(clerkId)}`, { method: "DELETE" });
-    if (r.status === 403) { setError("Main Admin access required."); return; }
-    if (!r.ok) { setError("Failed to revoke admin access"); return; }
-    loadAdmins();
+    try {
+      await customFetch(`/api/admin/admins/${encodeURIComponent(clerkId)}`, { method: "DELETE" });
+      loadAdmins();
+    } catch (err) {
+      if ((err as any)?.status === 403) {
+        setError("Main Admin access required.");
+      } else {
+        setError("Failed to revoke admin access");
+      }
+    }
   };
 
   const loadAdmins = () => {
     setLoading(true);
-    fetch("/api/admin/admins")
-      .then((r) => r.json())
+    customFetch<{ admins: any[] }>("/api/admin/admins")
       .then((data) => { setAdmins(data.admins ?? []); setLoading(false); })
       .catch(() => setLoading(false));
   };
